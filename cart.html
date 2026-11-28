@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cart | Rudravardhan Naturals</title>
+  <meta name="theme-color" content="#1b4d2e">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="page-hero"><div class="container">
+      <div class="crumbs"><a href="index.html" data-i18n="nav.home"></a> / <span data-i18n="nav.cart"></span></div>
+      <h1 data-i18n="cart.title"></h1>
+    </div></div>
+    <div class="container" id="cart-page"></div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener("rnpl:ready", () => {
+      const { cart, CFG, t, money, lineHTML, bindLines, freeHint, store, toast } = RNPL;
+      const host = document.getElementById("cart-page");
+      function render() {
+        const T = cart.totals();
+        if (!T.lines.length) {
+          host.innerHTML = `<div class="panel empty" style="margin-top:28px"><p>${t("cart.empty")}</p><a class="btn" href="shop.html">${t("cart.continue")}</a></div>`;
+          return;
+        }
+        host.innerHTML = `<div class="layout-2">
+          <div class="panel"><div id="lines">${T.lines.map((l) => lineHTML(l, false)).join("")}</div>
+            <p style="margin:16px 0 0"><a class="btn btn-ghost btn-sm" href="shop.html">← ${t("cart.continue")}</a></p></div>
+          <aside class="panel summary">
+            <h3>${t("co.summary")}</h3>
+            ${freeHint(T)}
+            <div class="sum-row"><span>${t("cart.subtotal")}</span><span>${money(T.subtotal)}</span></div>
+            ${T.discount ? `<div class="sum-row green"><span>${t("cart.discount")} (${T.code} −${T.pct}%)</span><span>−${money(T.discount)}</span></div>` : ""}
+            <div class="sum-row"><span>${t("cart.shipping")}</span><span>${T.shipping ? money(T.shipping) : t("cart.free")}</span></div>
+            <form class="coupon" id="coupon"><input placeholder="${t("cart.coupon")}" value="${T.code || ""}" aria-label="${t("cart.coupon")}"><button class="btn btn-ghost btn-sm">${t("cart.apply")}</button></form>
+            <div class="sum-row total"><span>${t("cart.total")}</span><span>${money(T.total)}</span></div>
+            <a class="btn btn-block" href="checkout.html" style="margin-top:14px">${t("cart.checkout")}</a>
+          </aside></div>`;
+        bindLines(host.querySelector("#lines"));
+        host.querySelector("#coupon").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const code = e.target.querySelector("input").value.trim().toUpperCase();
+          if (code && CFG.coupons[code]) { store.set("rnpl_coupon", code); toast(`✓ ${code} −${CFG.coupons[code]}%`); }
+          else { store.set("rnpl_coupon", null); if (code) toast(t("cart.badcoupon")); }
+          render();
+        });
+      }
+      render();
+      document.addEventListener("rnpl:cart", render);
+      document.addEventListener("rnpl:lang", render);
+    });
+  </script>
+</body>
+</html>

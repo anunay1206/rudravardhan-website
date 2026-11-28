@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact & Enquiry | Rudravardhan Naturals</title>
+  <meta name="description" content="Contact Rudravardhan Naturals for orders, bulk enquiries and distributorship.">
+  <meta name="theme-color" content="#1b4d2e">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="page-hero"><div class="container">
+      <div class="crumbs"><a href="index.html" data-i18n="nav.home"></a> / <span data-i18n="nav.contact"></span></div>
+      <h1 data-i18n="c.title"></h1>
+      <p data-i18n="c.lead"></p>
+    </div></div>
+
+    <div class="container layout-2">
+      <div class="panel reveal" id="enquiry">
+        <h3 data-i18n="enq.title"></h3>
+        <form class="form-grid two" id="enq-form">
+          <div class="field"><label for="e-name"><span data-i18n="enq.name"></span> <span class="req">*</span></label><input id="e-name" name="name" required autocomplete="name"></div>
+          <div class="field"><label for="e-phone"><span data-i18n="enq.phone"></span> <span class="req">*</span></label><input id="e-phone" name="phone" required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national"></div>
+          <div class="field"><label for="e-email" data-i18n="enq.email"></label><input id="e-email" name="email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="e-type" data-i18n="enq.type"></label>
+            <select id="e-type" name="type"><option data-i18n="enq.t1"></option><option data-i18n="enq.t2"></option><option data-i18n="enq.t3"></option><option data-i18n="enq.t4"></option></select></div>
+          <div class="field full"><label for="e-msg"><span data-i18n="enq.msg"></span> <span class="req">*</span></label><textarea id="e-msg" name="msg" rows="5" required></textarea></div>
+          <p class="form-error full" id="e-err" hidden data-i18n="co.err"></p>
+          <div class="btn-row full">
+            <button class="btn btn-wa" type="submit" data-via="wa">💬 <span data-i18n="enq.send"></span></button>
+            <button class="btn btn-ghost" type="submit" data-via="mail">✉️ <span data-i18n="enq.mail"></span></button>
+          </div>
+        </form>
+      </div>
+      <aside class="contact-cards" id="cards" style="grid-template-columns:1fr"></aside>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener("rnpl:ready", () => {
+      const { CFG, t, esc, toast, store } = RNPL;
+      const cards = () => document.getElementById("cards").innerHTML = `
+        <div class="c-card"><div class="ico">📞</div><div><h4>${t("c.phone")}</h4><a href="tel:${CFG.phone.replace(/\s/g, "")}">${esc(CFG.phone)}</a></div></div>
+        <div class="c-card"><div class="ico">💬</div><div><h4>WhatsApp</h4><a href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">${esc(CFG.phone)}</a></div></div>
+        <div class="c-card"><div class="ico">✉️</div><div><h4>${t("c.email")}</h4><a href="mailto:${CFG.email}">${esc(CFG.email)}</a></div></div>
+        <div class="c-card"><div class="ico">📍</div><div><h4>${t("c.address")}</h4><p>${esc(CFG.address)}</p></div></div>
+        <div class="c-card"><div class="ico">🕘</div><div><h4>${t("c.hours")}</h4><p>${t("c.hours.d")}</p></div></div>`;
+      cards(); document.addEventListener("rnpl:lang", cards);
+
+      const form = document.getElementById("enq-form");
+      form.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!form.checkValidity()) { document.getElementById("e-err").hidden = false; form.querySelector(":invalid").focus(); return; }
+        document.getElementById("e-err").hidden = true;
+        const d = Object.fromEntries(new FormData(form));
+        const text = `Enquiry: ${d.type}\nName: ${d.name}\nPhone: ${d.phone}${d.email ? "\nEmail: " + d.email : ""}\n\n${d.msg}`;
+        const list = store.get("rnpl_enquiries", []); list.push({ ...d, date: new Date().toISOString() }); store.set("rnpl_enquiries", list);
+        toast(t("enq.ok"));
+        const url = e.submitter && e.submitter.dataset.via === "mail"
+          ? `mailto:${CFG.email}?subject=${encodeURIComponent("Website enquiry – " + d.type)}&body=${encodeURIComponent(text)}`
+          : `https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(text)}`;
+        window.open(url, "_blank", "noopener");
+        form.reset();
+      });
+    });
+  </script>
+</body>
+</html>

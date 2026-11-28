@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product | Rudravardhan Naturals</title>
+  <meta name="theme-color" content="#1b4d2e">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main class="container">
+    <div id="pd"></div>
+    <section id="related-wrap" style="padding-top:40px">
+      <div class="sec-head"><h2 data-i18n="pd.related"></h2><div class="ornament"></div></div>
+      <div class="grid" id="related"></div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener("rnpl:ready", () => {
+      const { PRODUCTS, CFG, productArt, renderGrid, esc, t, pl, money, addToCart, stars } = RNPL;
+      const id = new URLSearchParams(location.search).get("id");
+      const p = PRODUCTS.find((x) => x.id === id);
+      const host = document.getElementById("pd");
+      let w = p ? p.variants[0].w : null, qty = 1;
+
+      function render() {
+        if (!p) {
+          host.innerHTML = `<div class="empty"><p>${t("pd.notfound")}</p><a class="btn" href="shop.html">${t("cart.continue")}</a></div>`;
+          document.getElementById("related-wrap").hidden = true; return;
+        }
+        const L = pl(p), v = p.variants.find((x) => x.w === w);
+        const off = Math.round((1 - v.p / v.mrp) * 100);
+        const cat = RNPL_CATEGORIES.find((c) => c.id === p.cat);
+        document.title = `${L.name} | Rudravardhan Naturals`;
+        host.innerHTML = `
+          <div class="crumbs" style="color:var(--muted);padding-top:18px"><a href="index.html">${t("nav.home")}</a> / <a href="shop.html?cat=${p.cat}">${esc(cat[RNPL.lang()] || cat.en)}</a> / ${esc(L.name)}</div>
+          <div class="pd">
+            <div class="pd-media">${productArt(p, { uid: "-pd" })}</div>
+            <div class="pd-info">
+              ${p.bestseller ? `<span class="eyebrow">★ Bestseller</span>` : ""}
+              <h1>${esc(L.name)}</h1>
+              <div>${stars(p.rating)} <span class="muted small">${p.rating} • ${p.reviews} ${t("pd.reviews")}</span></div>
+              <div class="pd-price"><strong>${money(v.p)}</strong><span class="muted">${t("pd.mrp")} <s>${money(v.mrp)}</s></span>${off > 0 ? `<span class="save">${off}% ${t("pd.off")}</span>` : ""}</div>
+              <div class="muted small">${t("pd.tax")}</div>
+              <p style="margin-top:14px">${esc(L.desc)}</p>
+              <div class="pd-opts">
+                <div><label>${t("pd.size")}</label><div class="variant-pills">${p.variants.map((x) => `<button class="pill ${x.w === w ? "active" : ""}" data-w="${esc(x.w)}">${esc(x.w)} – ${money(x.p)}</button>`).join("")}</div></div>
+                <div><label>${t("pd.qty")}</label><div class="qty"><button data-q="-1" aria-label="Decrease">−</button><span>${qty}</span><button data-q="1" aria-label="Increase">+</button></div></div>
+              </div>
+              <div class="pd-actions">
+                <button class="btn" id="add">${t("btn.add")}</button>
+                <button class="btn btn-gold" id="buy">${t("btn.buy")}</button>
+                <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(`Hello RNPL, I want to know more about ${p.en.name} (${w}).`)}">💬 ${t("pd.ask")}</a>
+              </div>
+              <h3 style="margin-top:28px">${t("pd.benefits")}</h3>
+              <ul class="benefits">${L.benefits.map((b) => `<li>${esc(b)}</li>`).join("")}</ul>
+              <div class="trust-row"><div><span>🌿</span>${t("feat.natural")}</div><div><span>🔬</span>${t("feat.quality")}</div><div><span>🚚</span>${t("feat.ship")}</div></div>
+            </div>
+          </div>`;
+        host.querySelectorAll(".pill").forEach((b) => b.addEventListener("click", () => { w = b.dataset.w; render(); }));
+        host.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => { qty = Math.max(1, Math.min(99, qty + Number(b.dataset.q))); render(); }));
+        host.querySelector("#add").addEventListener("click", () => addToCart(p.id, w, qty));
+        host.querySelector("#buy").addEventListener("click", () => { RNPL.cart.add(p.id, w, qty); location.href = "checkout.html"; });
+        const rel = PRODUCTS.filter((x) => x.id !== p.id).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat) || b.reviews - a.reviews).slice(0, 4);
+        renderGrid(document.getElementById("related"), rel);
+      }
+      render();
+      document.addEventListener("rnpl:lang", render);
+    });
+  </script>
+</body>
+</html>

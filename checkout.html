@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Rudravardhan Naturals</title>
+  <meta name="theme-color" content="#1b4d2e">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="page-hero"><div class="container">
+      <div class="crumbs"><a href="index.html" data-i18n="nav.home"></a> / <a href="cart.html" data-i18n="nav.cart"></a> / <span data-i18n="co.title"></span></div>
+      <h1 data-i18n="co.title"></h1>
+    </div></div>
+    <div class="container" id="co"></div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener("rnpl:ready", () => {
+      const { cart, CFG, t, pl, esc, money, store } = RNPL;
+      const host = document.getElementById("co");
+      const STATES = ["Andhra Pradesh","Arunachal Pradesh","Assam","Bihar","Chhattisgarh","Delhi","Goa","Gujarat","Haryana","Himachal Pradesh","Jammu & Kashmir","Jharkhand","Karnataka","Kerala","Ladakh","Madhya Pradesh","Maharashtra","Manipur","Meghalaya","Mizoram","Nagaland","Odisha","Puducherry","Punjab","Rajasthan","Sikkim","Tamil Nadu","Telangana","Tripura","Uttar Pradesh","Uttarakhand","West Bengal","Andaman & Nicobar","Chandigarh","Dadra & Nagar Haveli and Daman & Diu","Lakshadweep"];
+      let draft = store.get("rnpl_checkout_draft", {});
+      let placed = null;
+
+      const field = (name, key, attrs = "", cls = "") =>
+        `<div class="field ${cls}"><label for="f-${name}">${t(key)}${attrs.includes("required") ? ' <span class="req">*</span>' : ""}</label>
+         <input id="f-${name}" name="${name}" ${attrs} value="${esc(draft[name] || "")}" placeholder=" "></div>`;
+
+      function render() {
+        if (placed) return renderDone();
+        const T = cart.totals();
+        if (!T.lines.length) {
+          host.innerHTML = `<div class="panel empty" style="margin-top:28px"><p>${t("cart.empty")}</p><a class="btn" href="shop.html">${t("cart.continue")}</a></div>`;
+          return;
+        }
+        host.innerHTML = `<form class="layout-2" id="form" novalidate>
+          <div class="panel">
+            <h3>${t("co.details")}</h3>
+            <div class="form-grid two">
+              ${field("name", "co.name", 'required autocomplete="name"', "full")}
+              ${field("phone", "co.phone", 'required type="tel" inputmode="numeric" pattern="[6-9][0-9]{9}" maxlength="10" autocomplete="tel-national"')}
+              ${field("email", "co.email", 'type="email" autocomplete="email"')}
+              ${field("address", "co.address", 'required autocomplete="street-address"', "full")}
+              ${field("city", "co.city", 'required autocomplete="address-level2"')}
+              <div class="field"><label for="f-state">${t("co.state")} <span class="req">*</span></label>
+                <select id="f-state" name="state" required><option value="">—</option>${STATES.map((s) => `<option ${draft.state === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+              ${field("pin", "co.pin", 'required inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" autocomplete="postal-code"')}
+              <div class="field full"><label for="f-note">${t("co.note")}</label><textarea id="f-note" name="note" rows="2">${esc(draft.note || "")}</textarea></div>
+            </div>
+            <h3 style="margin-top:24px">${t("co.payment")}</h3>
+            <div class="form-grid">
+              <label class="pay-opt"><input type="radio" name="pay" value="COD" ${draft.pay !== "UPI" ? "checked" : ""}><span><b>${t("co.cod")}</b></span></label>
+              <label class="pay-opt"><input type="radio" name="pay" value="UPI" ${draft.pay === "UPI" ? "checked" : ""}><span><b>UPI</b> — ${t("co.upi")}</span></label>
+            </div>
+          </div>
+          <aside class="panel summary">
+            <h3>${t("co.summary")}</h3>
+            ${T.lines.map((l) => `<div class="mini-line"><span>${esc(pl(l.p).name)} <span class="muted">(${esc(l.w)} × ${l.qty})</span></span><b>${money(l.total)}</b></div>`).join("")}
+            <div style="height:10px"></div>
+            <div class="sum-row"><span>${t("cart.subtotal")}</span><span>${money(T.subtotal)}</span></div>
+            ${T.discount ? `<div class="sum-row green"><span>${t("cart.discount")} (${T.code})</span><span>−${money(T.discount)}</span></div>` : ""}
+            <div class="sum-row"><span>${t("cart.shipping")}</span><span>${T.shipping ? money(T.shipping) : t("cart.free")}</span></div>
+            <div class="sum-row total"><span>${t("cart.total")}</span><span>${money(T.total)}</span></div>
+            <p class="form-error" id="err" hidden>${t("co.err")}</p>
+            <button class="btn btn-block" style="margin-top:14px" type="submit">${t("co.place")} • ${money(T.total)}</button>
+          </aside>
+        </form>`;
+        const form = host.querySelector("#form");
+        form.addEventListener("input", () => { draft = Object.fromEntries(new FormData(form)); store.set("rnpl_checkout_draft", draft); });
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!form.checkValidity()) {
+            host.querySelector("#err").hidden = false;
+            const bad = form.querySelector(":invalid"); bad && bad.focus(); return;
+          }
+          const data = Object.fromEntries(new FormData(form));
+          const T2 = cart.totals();
+          const order = {
+            id: "RNPL" + Date.now().toString().slice(-8), date: new Date().toISOString(), customer: data,
+            items: T2.lines.map((l) => ({ id: l.id, name: l.p.en.name, w: l.w, qty: l.qty, price: l.v.p })),
+            subtotal: T2.subtotal, discount: T2.discount, coupon: T2.code, shipping: T2.shipping, total: T2.total
+          };
+          const orders = store.get("rnpl_orders", []); orders.push(order); store.set("rnpl_orders", orders);
+          placed = order; cart.clear(); store.set("rnpl_checkout_draft", {});
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          render();
+        });
+      }
+
+      function waText(o) {
+        const c = o.customer;
+        return [`*New Order – ${o.id}*`, "",
+          ...o.items.map((i) => `• ${i.name} (${i.w}) × ${i.qty} = ₹${i.price * i.qty}`), "",
+          `Subtotal: ₹${o.subtotal}`, o.discount ? `Discount (${o.coupon}): -₹${o.discount}` : null,
+          `Shipping: ${o.shipping ? "₹" + o.shipping : "Free"}`, `*Total: ₹${o.total}*`, `Payment: ${c.pay}`, "",
+          `Name: ${c.name}`, `Phone: ${c.phone}`, c.email ? `Email: ${c.email}` : null,
+          `Address: ${c.address}, ${c.city}, ${c.state} - ${c.pin}`, c.note ? `Note: ${c.note}` : null
+        ].filter((x) => x !== null).join("\n");
+      }
+      function renderDone() {
+        const o = placed;
+        host.innerHTML = `<div class="panel success" style="margin-top:28px;max-width:640px;margin-left:auto;margin-right:auto">
+          <div class="tick">✓</div>
+          <h2>${t("co.done")}</h2>
+          <p>${t("co.orderid")}: <b>${o.id}</b> • ${t("cart.total")}: <b>${money(o.total)}</b></p>
+          <p class="muted">${t("co.done.d")}</p>
+          <div class="btn-row" style="justify-content:center;margin-top:18px">
+            <a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/${CFG.whatsapp}?text=${encodeURIComponent(waText(o))}">💬 ${t("co.wa")}</a>
+            <a class="btn btn-ghost" href="shop.html">${t("cart.continue")}</a>
+          </div></div>`;
+      }
+      render();
+      document.addEventListener("rnpl:lang", render);
+      document.addEventListener("rnpl:cart", () => { if (!placed) render(); });
+    });
+  </script>
+</body>
+</html>

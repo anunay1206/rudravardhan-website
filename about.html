@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About Us | Rudravardhan Naturals</title>
+  <meta name="description" content="About Rudravardhan Naturals Private Limited – our story, mission and values.">
+  <meta name="theme-color" content="#1b4d2e">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="page-hero"><div class="container">
+      <div class="crumbs"><a href="index.html" data-i18n="nav.home"></a> / <span data-i18n="nav.about"></span></div>
+      <h1 data-i18n="about.title"></h1>
+      <p data-i18n="tagline"></p>
+    </div></div>
+
+    <section>
+      <div class="container split">
+        <div class="reveal">
+          <span class="eyebrow">Rudravardhan Naturals Pvt. Ltd.</span>
+          <h2 data-i18n="about.lead"></h2>
+          <p data-i18n="about.p1"></p>
+          <p data-i18n="about.p2"></p>
+          <a class="btn" href="shop.html" data-i18n="hero.cta"></a>
+        </div>
+        <div class="about-art reveal" id="about-art"></div>
+      </div>
+    </section>
+
+    <section style="padding-top:0">
+      <div class="container stats">
+        <div class="stat reveal"><b>12+</b><span data-i18n="stat.products"></span></div>
+        <div class="stat reveal"><b>5,000+</b><span data-i18n="stat.customers"></span></div>
+        <div class="stat reveal"><b>150+</b><span data-i18n="stat.farmers"></span></div>
+        <div class="stat reveal"><b>20+</b><span data-i18n="stat.states"></span></div>
+      </div>
+    </section>
+
+    <section class="why">
+      <div class="container">
+        <div class="mv-grid">
+          <div class="mv reveal"><h3>🎯 <span data-i18n="about.mission"></span></h3><p data-i18n="about.mission.d"></p></div>
+          <div class="mv reveal"><h3>🌱 <span data-i18n="about.vision"></span></h3><p data-i18n="about.vision.d"></p></div>
+        </div>
+        <div class="sec-head" style="margin-top:44px"><h2 data-i18n="about.values"></h2><div class="ornament"></div></div>
+        <div class="values">
+          <span>🌿 Purity / शुद्धता</span><span>🤝 Trust / भरोसा</span><span>⭐ Quality / गुणवत्ता</span>
+          <span>👨‍🌾 Farmer First / किसान पहले</span><span>💚 Wellness / स्वास्थ्य</span>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener("rnpl:ready", () => {
+      const { PRODUCTS, productArt } = RNPL;
+      const draw = () => document.getElementById("about-art").innerHTML =
+        ["elaichi", "haldi", "garam-masala", "kali-mirch"].map((id) => `<div>${productArt(PRODUCTS.find((p) => p.id === id), { uid: "-ab" })}</div>`).join("");
+      draw(); document.addEventListener("rnpl:lang", draw);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Products | Rudravardhan Naturals</title>
+  <meta name="description" content="Shop pure natural spices from Rudravardhan Naturals – whole spices, ground spices, blended masalas and herbs.">
+  <meta name="theme-color" content="#1b4d2e">
+  <link rel="icon" href="assets/img/logo.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Mukta:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <div id="site-header"></div>
+  <main>
+    <div class="page-hero">
+      <div class="container">
+        <div class="crumbs"><a href="index.html" data-i18n="nav.home"></a> / <span data-i18n="nav.shop"></span></div>
+        <h1 data-i18n="shop.title"></h1>
+        <p data-i18n="shop.sub"></p>
+      </div>
+    </div>
+    <section class="shop-layout" style="padding-top:28px">
+      <div class="container">
+        <div class="toolbar">
+          <div class="search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input type="search" id="q" data-i18n-ph="shop.search" aria-label="Search">
+          </div>
+          <div class="toolbar-row">
+            <span class="muted small" id="count"></span>
+            <select id="sort" aria-label="Sort">
+              <option value="pop" data-i18n="sort.pop"></option>
+              <option value="low" data-i18n="sort.low"></option>
+              <option value="high" data-i18n="sort.high"></option>
+              <option value="name" data-i18n="sort.name"></option>
+            </select>
+          </div>
+          <div class="chips" id="chips" role="tablist"></div>
+        </div>
+        <div class="grid" id="grid"></div>
+        <p class="empty" id="none" hidden data-i18n="shop.none"></p>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    document.addEventListener("rnpl:ready", () => {
+      const { PRODUCTS, renderGrid, esc, t, pl } = RNPL;
+      const params = new URLSearchParams(location.search);
+      let cat = RNPL_CATEGORIES.some((c) => c.id === params.get("cat")) ? params.get("cat") : "all";
+      const q = document.getElementById("q"), sort = document.getElementById("sort");
+      if (params.get("q")) q.value = params.get("q");
+
+      function chips() {
+        const lang = RNPL.lang();
+        const el = document.getElementById("chips");
+        el.innerHTML = RNPL_CATEGORIES.map((c) => `<button class="chip ${c.id === cat ? "active" : ""}" data-cat="${c.id}" role="tab" aria-selected="${c.id === cat}">${esc(c[lang] || c.en)}</button>`).join("");
+        el.querySelectorAll(".chip").forEach((b) => b.addEventListener("click", () => {
+          cat = b.dataset.cat; chips(); render();
+          const u = new URL(location.href); cat === "all" ? u.searchParams.delete("cat") : u.searchParams.set("cat", cat); history.replaceState(null, "", u);
+        }));
+      }
+      function render() {
+        const term = q.value.trim().toLowerCase();
+        let list = PRODUCTS.filter((p) => (cat === "all" || p.cat === cat) &&
+          (!term || [p.en.name, p.hi.name, p.id].join(" ").toLowerCase().includes(term)));
+        const s = sort.value;
+        if (s === "pop") list.sort((a, b) => b.reviews - a.reviews);
+        if (s === "low") list.sort((a, b) => a.variants[0].p - b.variants[0].p);
+        if (s === "high") list.sort((a, b) => b.variants[0].p - a.variants[0].p);
+        if (s === "name") list.sort((a, b) => pl(a).name.localeCompare(pl(b).name));
+        renderGrid(document.getElementById("grid"), list);
+        document.getElementById("none").hidden = list.length > 0;
+        document.getElementById("count").textContent = `${list.length} ${t("shop.count")}`;
+      }
+      q.addEventListener("input", render);
+      sort.addEventListener("change", render);
+      chips(); render();
+      document.addEventListener("rnpl:lang", () => { chips(); render(); });
+    });
+  </script>
+</body>
+</html>
