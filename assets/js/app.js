@@ -148,12 +148,12 @@
       <header class="header">
         <div class="container header-inner">
           <button class="icon-btn menu-btn" aria-label="Open menu" aria-expanded="false">${ICON.menu}</button>
-          <a class="brand" href="index.html" aria-label="Rudravardhan Naturals home">
-            <img src="assets/img/logo.svg" alt="" width="48" height="48">
-            <span class="brand-text"><strong>RUDRAVARDHAN</strong><small>NATURALS PVT. LTD.</small></span>
+          <a class="brand" href="index.html" aria-label="Rudravardhan Naturals Private Limited – home">
+            <img src="assets/img/logo.svg?v=3" alt="" width="48" height="48">
+            <span class="brand-text"><span>Rudravardhan Naturals</span><span>Private Limited</span></span>
           </a>
           <nav class="nav" aria-label="Main">
-            <div class="nav-head"><span class="brand-text"><strong>RUDRAVARDHAN</strong><small>NATURALS</small></span>
+            <div class="nav-head"><span class="brand-text"><span>Rudravardhan Naturals</span><span>Private Limited</span></span>
               <button class="icon-btn nav-close" aria-label="Close menu">${ICON.close}</button></div>
             ${NAV.map(([href, key]) => `<a href="${href}" class="${page === href ? "active" : ""}" data-i18n="${key}"></a>`).join("")}
             <div class="lang-switch nav-lang"><button data-lang="en">English</button><button data-lang="hi">हिंदी</button></div>
@@ -252,7 +252,7 @@
       <footer class="footer">
         <div class="container footer-grid">
           <div>
-            <a class="brand brand-light" href="index.html"><img src="assets/img/logo.svg" alt="" width="52" height="52"><span class="brand-text"><strong>RUDRAVARDHAN</strong><small>NATURALS PVT. LTD.</small></span></a>
+            <a class="brand brand-light" href="index.html"><img src="assets/img/logo.svg?v=3" alt="" width="52" height="52"><span class="brand-text"><span>Rudravardhan Naturals</span><span>Private Limited</span></span></a>
             <p class="foot-tag" data-i18n="tagline"></p>
             <p data-i18n="foot.about"></p>
           </div>

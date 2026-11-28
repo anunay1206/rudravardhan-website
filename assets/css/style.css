@@ -86,9 +86,8 @@ body.nav-open .header { z-index: 75; }
 .header-inner { display: flex; align-items: center; gap: 8px; height: var(--header-h); }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
 .brand img { width: 44px; height: 44px; flex: none; }
-.brand-text { display: flex; flex-direction: column; line-height: 1.05; }
-.brand-text strong { font-family: var(--ff-head); color: var(--green-800); font-size: 1.05rem; letter-spacing: .06em; }
-.brand-text small { color: var(--gold-d); font-size: .62rem; letter-spacing: .18em; font-weight: 600; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text span { font-family: var(--ff-head); font-weight: 700; color: var(--green-800); font-size: .95rem; letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
 .header-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
 .cart-count {
   position: absolute; top: 4px; right: 2px; min-width: 18px; height: 18px; padding: 0 5px;
@@ -344,8 +343,7 @@ select, .field input, .field textarea, .field select {
 .footer a { display: block; padding: 4px 0; }
 .footer a:hover { color: #fff; }
 .brand-light { display: inline-flex !important; margin-bottom: 12px; }
-.brand-light strong { color: #fff; }
-.brand-light small { color: #f0d58c; }
+.brand-light .brand-text span { color: #fff; }
 .foot-tag { font-family: var(--ff-head); color: #f0d58c; font-style: italic; }
 .foot-bottom { display: flex; flex-direction: column; gap: 6px; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.1); padding: 18px 16px 90px; margin-top: 28px; font-size: .82rem; }
 
@@ -369,8 +367,8 @@ select, .field input, .field textarea, .field select {
   .header-actions .search-link { display: none; }
   .brand { gap: 8px; }
   .brand img { width: 40px; height: 40px; }
-  .brand-text strong { font-size: .95rem; letter-spacing: .03em; }
-  .brand-text small { font-size: .55rem; letter-spacing: .12em; }
+  .brand-text { line-height: 1.12; }
+  .brand-text span { font-size: .74rem; letter-spacing: .02em; white-space: normal; }
   .topbar { font-size: .72rem; }
 }
 
@@ -410,8 +408,7 @@ select, .field input, .field textarea, .field select {
   .menu-btn, .nav-head, .nav-lang { display: none; }
   .desk-lang { display: inline-flex; }
   .brand img { width: 54px; height: 54px; }
-  .brand-text strong { font-size: 1.25rem; }
-  .brand-text small { font-size: .68rem; }
+  .brand-text span { font-size: 1.02rem; }
   .nav {
     position: static; transform: none; width: auto; background: none; box-shadow: none; padding: 0;
     flex-direction: row; gap: 4px; margin-left: 28px; overflow: visible;
@@ -438,6 +435,11 @@ select, .field input, .field textarea, .field select {
   .footer-grid { grid-template-columns: 1.4fr 1fr 1fr 1.2fr; gap: 40px; }
   .newsletter { padding: 48px; }
   .promise { padding: 44px; }
+}
+@media (min-width: 960px) and (max-width: 1199px) {
+  .brand-text span { font-size: .8rem; }
+  .nav { margin-left: 12px; gap: 0; }
+  .nav a { padding: 8px 9px; }
 }
 @media (min-width: 1200px) {
   .shop-layout .grid { grid-template-columns: repeat(4, 1fr); }

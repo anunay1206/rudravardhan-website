@@ -16,6 +16,6 @@
   <path d="M60 18c-14 8-20 22-14 36 6-2 14-10 16-20 1-6 0-11-2-16z" fill="#3f9a5c"/>
   <path d="M60 22v30" stroke="#fbf7ec" stroke-width="1.4" stroke-linecap="round"/>
   <!-- monogram -->
-  <text x="60" y="86" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="30" fill="#1b4d2e" letter-spacing="1">RN</text>
-  <path d="M36 94h48" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
+  <text x="60" y="84" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="23" fill="#1b4d2e" letter-spacing=".5" textLength="70" lengthAdjust="spacingAndGlyphs">RNPL</text>
+  <path d="M30 93h60" stroke="url(#gold)" stroke-width="2.4" stroke-linecap="round"/>
 </svg>
