@@ -9,7 +9,7 @@ window.RNPL_CONFIG = {
   contactPerson: "Manoj Sharma",
   phone: "+91 94253 92766",
   whatsapp: "919425392766",            // digits only, with country code
-  email: "info@rudravardhannaturals.in",
+  email: "companyrnpl@gmail.com",
   address: "Rudravardhan Naturals Pvt. Ltd., India",
   currency: "₹",
   freeShippingAbove: 499,

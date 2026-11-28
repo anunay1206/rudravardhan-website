@@ -21,7 +21,7 @@ Everything you'll usually change is in **`assets/js/data.js`**:
 - `RNPL_PRODUCTS`: products, prices, MRP, pack sizes, descriptions (English and Hindi)
 - `RNPL_I18N`: all on-page text in English and Hindi
 
-> Contact: Manoj Sharma, +91 94253 92766 (phone and WhatsApp). ⚠️ The email and address are still **placeholders**.
+> Contact: Manoj Sharma, +91 94253 92766 (phone and WhatsApp), companyrnpl@gmail.com. ⚠️ The address is still a **placeholder**.
 
 ## Run locally
 Open `index.html` in a browser, or serve the folder:
