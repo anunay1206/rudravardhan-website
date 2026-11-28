@@ -262,6 +262,7 @@
             ${window.RNPL_CATEGORIES.slice(1).map((c) => `<a href="shop.html?cat=${c.id}">${esc(c[lang] || c.en)}</a>`).join("")}
             <a href="cart.html" data-i18n="nav.cart"></a></div>
           <div><h4 data-i18n="foot.contact"></h4>
+            <p class="small" style="margin:0 0 4px">👤 ${esc(CFG.contactPerson)}</p>
             <a href="tel:${CFG.phone.replace(/\s/g, "")}">📞 ${esc(CFG.phone)}</a>
             <a href="mailto:${CFG.email}">✉️ ${esc(CFG.email)}</a>
             <a href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">💬 WhatsApp</a>

@@ -48,6 +48,7 @@
     document.addEventListener("rnpl:ready", () => {
       const { CFG, t, esc, toast, store } = RNPL;
       const cards = () => document.getElementById("cards").innerHTML = `
+        <div class="c-card"><div class="ico">👤</div><div><h4>${t("c.person")}</h4><p>${esc(CFG.contactPerson)}</p></div></div>
         <div class="c-card"><div class="ico">📞</div><div><h4>${t("c.phone")}</h4><a href="tel:${CFG.phone.replace(/\s/g, "")}">${esc(CFG.phone)}</a></div></div>
         <div class="c-card"><div class="ico">💬</div><div><h4>WhatsApp</h4><a href="https://wa.me/${CFG.whatsapp}" target="_blank" rel="noopener">${esc(CFG.phone)}</a></div></div>
         <div class="c-card"><div class="ico">✉️</div><div><h4>${t("c.email")}</h4><a href="mailto:${CFG.email}">${esc(CFG.email)}</a></div></div>

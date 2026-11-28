@@ -6,9 +6,9 @@
 window.RNPL_CONFIG = {
   company: "Rudravardhan Naturals Private Limited",
   short: "RNPL",
-  // TODO: replace with real contact details
-  phone: "+91 98765 43210",
-  whatsapp: "919876543210",            // digits only, with country code
+  contactPerson: "Manoj Sharma",
+  phone: "+91 94253 92766",
+  whatsapp: "919425392766",            // digits only, with country code
   email: "info@rudravardhannaturals.in",
   address: "Rudravardhan Naturals Pvt. Ltd., India",
   currency: "₹",
@@ -225,7 +225,7 @@ window.RNPL_I18N = {
     "q.p3": "No adulteration", "q.p4": "FSSAI compliant processes",
     "g.title": "Gallery", "g.lead": "A glimpse of our products and process.",
     "c.title": "Contact Us", "c.lead": "We'd love to hear from you — orders, bulk enquiries, distributorship or feedback.",
-    "c.phone": "Phone", "c.email": "Email", "c.address": "Address", "c.hours": "Working hours",
+    "c.phone": "Phone", "c.person": "Contact person", "c.email": "Email", "c.address": "Address", "c.hours": "Working hours",
     "c.hours.d": "Mon – Sat, 9:30 AM – 6:30 PM",
     "enq.title": "Enquiry Form", "enq.name": "Your name", "enq.phone": "Mobile number", "enq.email": "Email",
     "enq.type": "Enquiry type", "enq.t1": "Product enquiry", "enq.t2": "Bulk / wholesale order",
@@ -298,7 +298,7 @@ window.RNPL_I18N = {
     "q.p3": "कोई मिलावट नहीं", "q.p4": "FSSAI मानकों के अनुसार प्रक्रिया",
     "g.title": "गैलरी", "g.lead": "हमारे उत्पादों और प्रक्रिया की एक झलक।",
     "c.title": "संपर्क करें", "c.lead": "ऑर्डर, थोक पूछताछ, डिस्ट्रीब्यूटरशिप या सुझाव — हमसे बात करें।",
-    "c.phone": "फ़ोन", "c.email": "ईमेल", "c.address": "पता", "c.hours": "कार्य समय",
+    "c.phone": "फ़ोन", "c.person": "संपर्क व्यक्ति", "c.email": "ईमेल", "c.address": "पता", "c.hours": "कार्य समय",
     "c.hours.d": "सोम – शनि, सुबह 9:30 – शाम 6:30",
     "enq.title": "पूछताछ फॉर्म", "enq.name": "आपका नाम", "enq.phone": "मोबाइल नंबर", "enq.email": "ईमेल",
     "enq.type": "पूछताछ का प्रकार", "enq.t1": "उत्पाद संबंधी", "enq.t2": "थोक ऑर्डर",
