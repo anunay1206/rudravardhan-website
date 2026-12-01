@@ -15,8 +15,8 @@ for k, en, hi, col, net in PACKS:
 <ellipse cx="400" cy="950" rx="315" ry="24" fill="#10240f" opacity=".3" filter="url(#bl)"/>
 <path d="M112 62 {teeth} L688 62Z" fill="{col}"/>
 <g clip-path="url(#b)"><rect width="800" height="1000" fill="#fdfdf9"/><rect y="52" width="800" height="62" fill="{col}"/><g stroke="#fff" stroke-opacity=".3" stroke-width="2">{"".join(f'<path d="M0 {y}H800"/>' for y in range(66,112,8))}</g>
-<g transform="translate(400 128)"><path d="M0 46C-26 34-34 8-28-10C-8-6 2 16 0 46Z" fill="#5c9a14"/><path d="M0 46C26 34 34 8 28-10C8-6-2 16 0 46Z" fill="#0f4d24"/></g>
-<text x="400" y="282" font-family="Alegreya" font-weight="700" font-size="138" fill="#0f4d24">Manoj</text><text x="400" y="345" font-family="Mukta" font-weight="700" font-size="50" fill="#0b2a63">मनोज</text>
+<g transform="translate(400 124) scale(.8)"><path d="M0 46C-26 34-34 8-28-10C-8-6 2 16 0 46Z" fill="#5c9a14"/><path d="M0 46C26 34 34 8 28-10C8-6-2 16 0 46Z" fill="#0f4d24"/></g>
+<text x="400" y="262" font-family="Alegreya" font-weight="700" font-size="138" fill="#0f4d24">Manoj</text><text x="400" y="316" font-family="Mukta" font-weight="700" font-size="44" fill="#0b2a63">मनोज</text><text x="400" y="355" font-family="Mukta" font-weight="700" font-size="25" fill="#467a0c">Shuddhta Ki Pehchaan | शुद्धता की पहचान</text>
 <path d="M190 372H610" stroke="#5c9a14" stroke-width="3"/>
 <image href="{(IMG/'logo.png').as_uri()}" x="152" y="392" width="118"/>
 <g style="font-family:Mukta"><text x="290" y="410" style="text-anchor:start" font-weight="500" font-size="20" fill="#1c2a22">Manufactured &amp; Distributed by</text><text x="290" y="437" style="text-anchor:start" font-weight="700" font-size="23" fill="#0f4d24">Rudravardhan Naturals</text><text x="290" y="463" style="text-anchor:start" font-weight="700" font-size="23" fill="#0b2a63">Private Limited</text></g>

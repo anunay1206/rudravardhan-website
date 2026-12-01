@@ -4,7 +4,7 @@
    Add only products and facts that are approved for sale. */
 window.RNPL_PRODUCTS = [
   {
-    "id": "elaichi", "cat": "cardamom", "img": "assets/img/pack-elaichi.webp?v=2", "photo": "assets/img/photo-elaichi.jpg",
+    "id": "elaichi", "cat": "cardamom", "img": "assets/img/pack-elaichi.webp?v=3", "photo": "assets/img/photo-elaichi.jpg",
     "character": { "en": "Sweet, warm aroma", "hi": "मीठी, सौम्य खुशबू" },
     "name": { "en": "Manoj Elaichi (Cardamom)", "hi": "मनोज इलायची" },
     "short": { "en": "The fragrant spice behind a good cup of chai and many Indian sweets.", "hi": "चाय और मिठाइयों में स्वाद और खुशबू लाने वाला मसाला।" },
@@ -13,7 +13,7 @@ window.RNPL_PRODUCTS = [
     "sizes": [{ "w": "10 g", "price": null }], "otherSizes": true
   },
   {
-    "id": "haldi", "cat": "spices", "img": "assets/img/pack-haldi.webp?v=2", "photo": "assets/img/photo-haldi.jpg",
+    "id": "haldi", "cat": "spices", "img": "assets/img/pack-haldi.webp?v=3", "photo": "assets/img/photo-haldi.jpg",
     "character": { "en": "Earthy flavour and golden colour", "hi": "सौंधा स्वाद और सुनहरा रंग" },
     "name": { "en": "Manoj Haldi (Turmeric)", "hi": "मनोज हल्दी" },
     "short": { "en": "An everyday spice that gives Indian food its golden colour.", "hi": "भारतीय खाने को सुनहरा रंग देने वाला रोज़ का मसाला।" },
@@ -22,7 +22,7 @@ window.RNPL_PRODUCTS = [
     "sizes": [{ "w": "", "price": null }], "otherSizes": false
   },
   {
-    "id": "mirch", "cat": "spices", "img": "assets/img/pack-mirch.webp?v=2", "photo": "assets/img/photo-mirch.jpg",
+    "id": "mirch", "cat": "spices", "img": "assets/img/pack-mirch.webp?v=3", "photo": "assets/img/photo-mirch.jpg",
     "character": { "en": "Adds heat and red colour to food", "hi": "खाने में तीखापन और लाल रंग" },
     "name": { "en": "Manoj Lal Mirch (Red Chilli)", "hi": "मनोज लाल मिर्च" },
     "short": { "en": "Colour and heat for curries, chutneys and everyday cooking.", "hi": "करी, चटनी और रोज़ के खाने के लिए रंग और तीखापन।" },
@@ -31,7 +31,7 @@ window.RNPL_PRODUCTS = [
     "sizes": [{ "w": "", "price": null }], "otherSizes": false
   },
   {
-    "id": "dhania", "cat": "spices", "img": "assets/img/pack-dhania.webp?v=2", "photo": "assets/img/photo-dhania.jpg",
+    "id": "dhania", "cat": "spices", "img": "assets/img/pack-dhania.webp?v=3", "photo": "assets/img/photo-dhania.jpg",
     "character": { "en": "Mild, slightly citrusy flavour", "hi": "हल्का, ताज़ा स्वाद" },
     "name": { "en": "Manoj Dhania (Coriander)", "hi": "मनोज धनिया" },
     "short": { "en": "A mild, citrusy spice used as a base in countless Indian dishes.", "hi": "अनगिनत भारतीय व्यंजनों का आधार, हल्की ताज़ा खुशबू वाला मसाला।" },
