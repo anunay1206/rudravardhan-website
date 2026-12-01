@@ -60,22 +60,22 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 {'' if index else '<meta name="robots" content="noindex">'}<link rel="canonical" href="{url}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{BASE}assets/img/og.png"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
-<meta name="theme-color" content="#0f4d24"><link rel="icon" href="assets/img/icon-192.png"><link rel="apple-touch-icon" href="assets/img/icon-192.png">
+{"" if fn.startswith("blog-") or fn[:-5] in POLICIES else '<meta name="google" content="notranslate">'}<meta name="theme-color" content="#0f4d24"><link rel="icon" href="assets/img/icon-192.png"><link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Dancing+Script:wght@600&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v={VER}">{extra}
 </head>
 <body>
 {t("Skip to content", "सीधे सामग्री पर जाएं", "a", 'class="skip" href="#main"')}
-<div class="strip"><div class="wrap"><div class="strip-links"><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></div><div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div></div></div>
-<header class="header"><div class="wrap head-row">
+<div class="strip notranslate" translate="no"><div class="wrap"><div class="strip-links"><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></div><div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div></div></div>
+<header class="header notranslate" translate="no"><div class="wrap head-row">
 <button class="icon menu-btn" data-open=".mnav" aria-label="Open menu">{ico("menu")}</button>
 <a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="RNPL" width="750" height="452"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
 <a class="icon acct" href="account.html" aria-label="My account">{ico("user")}</a>
 <button class="icon" data-open=".drawer" aria-label="Open cart">{ico("cart")}<span class="count" hidden>0</span></button>
 </div><div class="wrap"><nav class="nav" aria-label="Main">{nav}</nav></div>{SWOOSH}</header>
 <button class="overlay" data-close hidden aria-label="Close" tabindex="-1"></button>
-<div class="mnav" inert><div class="panel-head">{t("Menu", "मेन्यू", "h2")}<button class="icon" data-close aria-label="Close menu">{ico("x")}</button></div>{nav}{a("account.html", "My Account", "मेरा खाता")}</div>
+<div class="mnav notranslate" translate="no" inert><div class="panel-head">{t("Menu", "मेन्यू", "h2")}<button class="icon" data-close aria-label="Close menu">{ico("x")}</button></div>{nav}{a("account.html", "My Account", "मेरा खाता")}</div>
 <aside class="drawer" inert aria-label="Cart"><div class="panel-head">{t("Your Cart", "आपका कार्ट", "h2")}<button class="icon" data-close aria-label="Close cart">{ico("x")}</button></div><div class="drawer-body"></div><div class="drawer-foot"></div></aside>
 <main id="main">{bc}{body}</main>
 <footer class="footer"><div class="wrap"><div class="foot">

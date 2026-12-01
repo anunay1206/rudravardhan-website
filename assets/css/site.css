@@ -41,6 +41,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .icon { position: relative; display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; background: none; color: var(--green); cursor: pointer; border-radius: 50%; } .icon:hover { background: var(--tint); }
 .icon svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .count { position: absolute; top: 2px; right: 0; min-width: 19px; height: 19px; border-radius: 10px; background: var(--navy); color: #fff; font: 700 .72rem/19px var(--body); text-align: center; padding: 0 5px; }
+.nav a, .mnav a { text-transform: uppercase; letter-spacing: .03em; }
 .nav { display: none; } .acct { display: none; }
 .swoosh { display: block; width: 100%; height: 26px; }
 
@@ -113,7 +114,7 @@ section { padding: 48px 0; } .mist { background: var(--mist); } .tint { backgrou
   section { padding: 68px 0; }
   .menu-btn { display: none; } .acct { display: grid; }
   .brand img { width: 158px; } .brand { gap: 22px; } .brand-name { font-size: 1.85rem; border-left: 2px solid var(--leaf); padding-left: 22px; line-height: 1.1; } .brand-name span { display: inline; } .brand-name .nv { margin-left: .28em; } .brand-name .ltd { display: block; } .brand-tag { font-size: 1.3rem; padding-left: 24px; }
-  .nav { display: flex; flex-wrap: wrap; gap: 4px 4px; padding-bottom: 6px; } .nav a { padding: 8px 13px; text-decoration: none; font-weight: 600; color: var(--green); border-bottom: 3px solid transparent; } .nav a:first-child { margin-left: -13px; } .nav a:hover, .nav a[aria-current] { border-color: var(--leaf); }
+  .nav { display: flex; flex-wrap: wrap; gap: 4px 4px; padding-bottom: 6px; } .nav a { padding: 8px 9px; font-size: .9rem; white-space: nowrap; text-decoration: none; font-weight: 600; color: var(--green); border-bottom: 3px solid transparent; } .nav a:first-child { margin-left: -9px; } .nav a:hover, .nav a[aria-current] { border-color: var(--leaf); }
   .swoosh { height: 44px; }
   .hero { padding: 34px 0 60px; } .hero .wrap { grid-template-columns: 1fr 1.15fr; gap: 40px; } .hero::before { width: 560px; height: 560px; }
   .split { grid-template-columns: 1fr 1.5fr; gap: 60px; } .grid { grid-template-columns: repeat(4, 1fr); } .card-act { grid-template-columns: 1fr; } .vals { grid-template-columns: repeat(3, 1fr); } .pd { grid-template-columns: 1fr 1fr; gap: 50px; } .two { grid-template-columns: 1.6fr 1fr; } .foot { grid-template-columns: 1.6fr 1fr 1fr 1.4fr; }
