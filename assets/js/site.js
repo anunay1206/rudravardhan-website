@@ -83,7 +83,7 @@
   function summaryHTML(ls) {
     var t = total(ls);
     return '<dl class="sum">' + row(L("Items", "वस्तुएँ"), ls.reduce(function (s, l) { return s + l.qty; }, 0)) + row(L("Subtotal", "उप-योग"), t == null ? later() : money(t)) +
-      row(L("Delivery charges", "डिलीवरी शुल्क"), later()) + row(L("Applicable taxes", "लागू कर"), later()) + row(L("Final payable amount", "कुल देय राशि"), later()) + '</dl><p class="note">' +
+      row(L("Delivery charges", "डिलीवरी शुल्क"), later()) + row(L("Applicable taxes", "लागू कर"), later()) + row(L("Discount", "छूट"), L("None applied", "कोई नहीं")) + row(L("Final payable amount", "कुल देय राशि"), later()) + '</dl><p class="note">' +
       L("This is an order request, not a payment. RNPL will confirm availability, price, delivery and payment with you.", "यह एक ऑर्डर अनुरोध है, भुगतान नहीं। RNPL उपलब्धता, कीमत, डिलीवरी और भुगतान की पुष्टि करेगा।") + "</p>";
   }
 
@@ -95,7 +95,7 @@
   function cardHTML(p) {
     var s = p.sizes[0], href = "product-" + p.id + ".html";
     return '<article class="card"><a class="card-img" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + p.img + '" alt="" loading="lazy"></a>' + wishBtn(p.id, "") + '<div class="card-body"><h3>' + link(href, esc(pl(p.name)), "") + "</h3><p>" + esc(pl(p.short)) +
-      '</p><div class="card-meta"><span>' + esc(sizeName(s.w)) + "</span><b>" + esc(priceName(s.price)) + '</b></div><div class="card-act"><button class="btn" data-add="' + p.id + '">' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-buy="' + p.id + '">' + L("Buy now", "अभी खरीदें") + "</button></div></div></article>";
+      '</p><div class="card-meta"><span>' + esc(sizeName(s.w)) + "</span><b>" + esc(priceName(s.price)) + '</b></div><div class="card-act">' + link(href, L("View details", "विवरण देखें"), "details") + '<button class="btn" data-add="' + p.id + '">' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-buy="' + p.id + '">' + L("Buy now", "अभी खरीदें") + "</button></div></div></article>";
   }
   function grid(el, list) { el.innerHTML = list.map(cardHTML).join(""); }
 
@@ -123,7 +123,7 @@
     el.innerHTML = '<div class="panel"><h2>' + L("One last step: send your request", "आखिरी कदम: अनुरोध भेजें") + "</h2><p>" +
       L("Your request is ready, but RNPL has not received it yet. Send it on WhatsApp or by email.", "आपका अनुरोध तैयार है, पर RNPL को अभी नहीं मिला है। इसे WhatsApp या ईमेल से भेजें।") + '</p><div class="btns">' +
       link(wa(orderText(o)), L("Send on WhatsApp", "WhatsApp पर भेजें"), "btn", true) + link(mail("Order request " + o.id, orderText(o)), L("Send by email", "ईमेल से भेजें"), "btn line-btn") + "</div>" +
-      '<dl class="sum">' + row(L("Request ID", "अनुरोध आईडी"), esc(o.id)) + row(L("Date", "तारीख"), when(o)) + row(L("Payment", "भुगतान"), L("Not yet requested", "अभी मांगा नहीं गया")) + row(L("Delivery address", "डिलीवरी पता"), addr(o)) + row(L("Total", "कुल"), o.total == null ? later() : money(o.total)) + "</dl>" + itemsHTML(o) +
+      '<dl class="sum">' + row(L("Request ID", "अनुरोध आईडी"), esc(o.id)) + row(L("Date", "तारीख"), when(o)) + row(L("Payment", "भुगतान"), L("Not yet requested", "अभी मांगा नहीं गया")) + row(L("Delivery address", "डिलीवरी पता"), addr(o)) + row(L("Estimated delivery", "अनुमानित डिलीवरी"), later()) + row(L("Total", "कुल"), o.total == null ? later() : money(o.total)) + "</dl>" + itemsHTML(o) +
       "<p>" + link("account.html", L("See my saved requests", "मेरे सेव अनुरोध देखें"), "") + "</p></div>";
   }
 
@@ -208,6 +208,7 @@
       if (it) setQty(it.id, it.w, d.q === "x" ? 0 : it.qty + Number(d.q));
     }
     else if (d.cat) { cat = d.cat; render(); history.replaceState(null, "", cat === "all" ? "shop.html" : "shop.html?cat=" + cat); }
+    else if (d.img) { $("#pd-main").src = d.img; $$("[data-img]").forEach(function (x) { x.setAttribute("aria-pressed", String(x === b)); }); }
     else if ("size" in d) { sel.w = d.size; render(); }
     else if (d.pq) { sel.q = Math.max(1, Math.min(99, sel.q + Number(d.pq))); render(); }
     else if ("padd" in d || "pbuy" in d) {

@@ -75,7 +75,7 @@ POLICIES = {
  "terms": ("Terms and Conditions", "The terms for using this website and sending order requests.", [
   ("Using this website", f"<p>This website is operated by {WHO}. Please use it lawfully and do not attempt to disrupt it.</p>"),
   ("Customer registration", "<p>Online registration is not currently offered. My Account stores details only on your device.</p>"),
-  ("Product descriptions", "<p>Images are illustrations unless stated otherwise. Please rely on the physical label for ingredients, dates and other mandatory information.</p>"),
+  ("Product descriptions", "<p>Images show concept packaging and reference photographs unless stated otherwise. Please rely on the physical label for ingredients, dates and other mandatory information.</p>"),
   ("Pricing", "<p>Where a product shows Price on enquiry, RNPL will tell you the price, taxes and delivery charges before accepting an order.</p>"),
   ("Orders and acceptance", "<p>Sending a request is an enquiry, not a completed purchase. A contract is formed only when RNPL confirms your order. A request may be declined, for example if a product is unavailable.</p>"),
   ("Payment", "<p>Payment instructions are given by RNPL on order confirmation. Verify them using the contact details on this website before paying.</p>"),

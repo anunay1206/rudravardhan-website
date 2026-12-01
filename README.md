@@ -5,6 +5,7 @@ Company website and product catalogue, hosted on GitHub Pages.
 - Products, pack sizes, prices: `assets/js/products.js`
 - Company details and page text: `tools/build.py`
 - FAQ, articles and policies: `tools/content.py`
+- Photo sources: `tools/photo-credits.json`; pouch images: `tools/packs.py`
 - Rebuild all pages after any edit: `python tools/build.py`
 
 The HTML files are generated, so do not edit them by hand.
