@@ -41,7 +41,7 @@ def ld(d): return '<script type="application/ld+json">' + json.dumps(d, ensure_a
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": CFG["name"], "alternateName": "RNPL", "url": BASE, "logo": BASE + "assets/img/logo.png", "email": CFG["email"], "telephone": CFG["tel"],
        "address": {"@type": "PostalAddress", "streetAddress": "G-69, Varun Nagar, Rajharsh Colony, Kolar Road", "addressLocality": "Bhopal", "addressRegion": "Madhya Pradesh", "postalCode": "462042", "addressCountry": "IN"}}
 
-def page(fn, title, desc, body, crumbs=None, extra="", index=True):
+def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png"):
     cur = fn if any(fn == n[0] for n in NAV) else {"product": "shop.html", "blog": "blog.html"}.get(fn.split("-")[0], "")
     nav = "".join(t(en, hi, "a", f'href="{u}"' + (' aria-current="page"' if u == cur else "")) for u, en, hi in NAV)
     bc = ""
@@ -59,7 +59,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True):
 <meta charset="utf-8">{f'<base href="{BASE}">' if fn == "404.html" else ""}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 {'' if index else '<meta name="robots" content="noindex">'}<link rel="canonical" href="{url}">
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{BASE}assets/img/og.png"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
+<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{BASE}assets/img/{og}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
 {"" if fn.startswith("blog-") or fn[:-5] in POLICIES else '<meta name="google" content="notranslate">'}<meta name="theme-color" content="#0f4d24"><link rel="icon" href="assets/img/icon-192.png"><link rel="apple-touch-icon" href="assets/img/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Dancing+Script:wght@600&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
@@ -156,7 +156,7 @@ for x in PRODUCTS:
     b += sec(f'<div class="pd"><div>{h(2, "Overview", "परिचय")}{p(x["overview"]["en"], x["overview"]["hi"])}{h(2, "Key Features", "मुख्य बातें")}<ul>{t(x["character"]["en"], x["character"]["hi"], "li")}{t("Packaging: " + ("available in " + ", ".join(sizes) if sizes else "pack size confirmed on enquiry"), "पैकिंग: " + (", ".join(sizes) if sizes else "पैक साइज़ पूछताछ पर"), "li")}{t("Storage: closed container, cool and dry place", "भंडारण: बंद डिब्बा, ठंडी और सूखी जगह", "li")}<li>{t("Quality specifications", "गुणवत्ता विवरण")}: {tbc()}</li></ul>{h(2, "Common Uses", "सामान्य उपयोग")}{p(x["uses"]["en"], x["uses"]["hi"])}{h(2, "Storage", "रखने का तरीका")}{p("Follow the instructions on the pack. In general, keep spices in a closed container in a cool, dry place.", "पैक के निर्देश मानें। सामान्य तौर पर मसालों को बंद डिब्बे में ठंडी, सूखी जगह रखें।")}{h(2, "Customer Reviews", "ग्राहक समीक्षाएँ")}{REVIEW}</div><div>{h(2, "Specifications", "विवरण")}<table class="spec">{"".join(f"<tr>{t(r, rh, 'th', 'scope=row')}<td>{v}</td></tr>" for r, rh, v in rows)}</table></div></div>', "mist")
     b += sec(f'{h(2, "Related Products", "संबंधित उत्पाद")}<div class="grid" id="related" data-id="{x["id"]}"></div>')
     page(f'product-{x["id"]}.html', f'{x["name"]["en"]} | RNPL', f'{x["name"]["en"]} manufactured and distributed by Rudravardhan Naturals Private Limited. {x["short"]["en"]}', b, [("shop.html", "Products", "उत्पाद"), (None, x["name"]["en"], x["name"]["hi"])],
-         ld({"@context": "https://schema.org", "@type": "Product", "name": x["name"]["en"], "description": x["overview"]["en"], "image": BASE + x["img"], "category": c[1], "brand": {"@type": "Brand", "name": "Manoj"}, "manufacturer": {"@type": "Organization", "name": CFG["name"]}}))
+         ld({"@context": "https://schema.org", "@type": "Product", "name": x["name"]["en"], "description": x["overview"]["en"], "image": BASE + x["img"], "category": c[1], "brand": {"@type": "Brand", "name": "Manoj"}, "manufacturer": {"@type": "Organization", "name": CFG["name"]}}), og=f"og-{x['id']}.jpg")
 
 # ---- CART / CHECKOUT / ACCOUNT ----
 page("cart.html", "Your Cart | RNPL", "Review the products in your cart.", f'<div class="wrap page-top">{h(1, "Your Cart", "आपका कार्ट")}</div><section style="padding-top:20px"><div class="wrap" id="cart"></div></section>', [(None, "Cart", "कार्ट")], index=False)

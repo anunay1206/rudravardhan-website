@@ -29,4 +29,5 @@ for k, en, hi, col, net in PACKS:
         d = pathlib.Path(d); (d/"p.html").write_text(html, encoding="utf-8"); out = d/"p.png"
         subprocess.run([EDGE, "--headless=new", "--disable-gpu", f"--user-data-dir={d/'u'}", "--allow-file-access-from-files", "--hide-scrollbars", "--window-size=800,1000", "--default-background-color=00000000", "--virtual-time-budget=9000", f"--screenshot={out}", (d/"p.html").as_uri()], check=True, capture_output=True, timeout=90)
         Image.open(out).convert("RGBA").crop((0, 0, 800, 1000)).save(IMG/f"pack-{k}.webp", quality=86)
+        im = Image.open(IMG/f"pack-{k}.webp").convert("RGBA"); im = im.resize((488, 610)); og = Image.new("RGB", (1200, 630), "#f5f9ef"); og.paste(im, (356, 10), im); og.save(IMG/f"og-{k}.jpg", quality=85)
         print(k)

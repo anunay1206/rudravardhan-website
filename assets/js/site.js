@@ -176,7 +176,8 @@
     el.innerHTML = '<p class="price">' + esc(priceName(s.price)) + '</p><p class="avail">' + L("Availability: confirmed on enquiry", "उपलब्धता: पूछताछ पर पुष्टि") + '</p><div class="opts"><b>' + L("Pack size", "पैक साइज़") + '</b><div class="chips">' +
       p.sizes.map(function (x) { return '<button class="chip" data-size="' + esc(x.w) + '" aria-pressed="' + (x.w === sel.w) + '">' + esc(sizeName(x.w)) + "</button>"; }).join("") + "</div>" + (p.otherSizes ? "<small>" + L("Ask us about other pack sizes.", "अन्य पैक साइज़ के लिए पूछें।") + "</small>" : "") +
       '</div><div class="opts"><b>' + L("Quantity", "मात्रा") + "</b>" + qtyHTML("data-pq", sel.q) + '</div><div class="btns"><button class="btn" data-padd>' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-pbuy>' + L("Buy now", "अभी खरीदें") + "</button>" + wishBtn(p.id, "inline") + "</div><p>" +
-      link(wa("I would like to know more about " + p.name.en), L("Ask about this product on WhatsApp", "WhatsApp पर इस उत्पाद के बारे में पूछें"), "", true) + "</p>";
+      link(wa("I would like to know more about " + p.name.en + "
+" + new URL("product-" + p.id + ".html", location.href).href), L("Ask about this product on WhatsApp", "WhatsApp पर इस उत्पाद के बारे में पूछें"), "", true) + "</p>";
   }
 
   /* ---- slide-in panels ---- */
