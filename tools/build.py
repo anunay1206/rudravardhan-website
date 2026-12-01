@@ -67,7 +67,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True):
 </head>
 <body>
 {t("Skip to content", "सीधे सामग्री पर जाएं", "a", 'class="skip" href="#main"')}
-<div class="strip notranslate" translate="no"><div class="wrap"><div class="strip-links"><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></div><div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div></div></div>
+<div class="strip notranslate" translate="no"><div class="wrap"><div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div></div></div>
 <header class="header notranslate" translate="no"><div class="wrap head-row">
 <button class="icon menu-btn" data-open=".mnav" aria-label="Open menu">{ico("menu")}</button>
 <a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="RNPL" width="750" height="452"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
