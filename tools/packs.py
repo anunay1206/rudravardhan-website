@@ -3,7 +3,7 @@ import glob, pathlib, subprocess, tempfile
 from PIL import Image
 IMG = pathlib.Path(__file__).resolve().parent.parent / "assets/img"
 EDGE = glob.glob(r"C:\Program Files*\Microsoft\Edge\Application\msedge.exe")[0]
-PACKS = [("elaichi", "Cardamom", "इलायची", "#3f7d20", "Net weight: 10 g"), ("haldi", "Turmeric", "हल्दी", "#c27a05", ""), ("mirch", "Red Chilli", "लाल मिर्च", "#a81d17", ""), ("dhania", "Coriander", "धनिया", "#7a6a1c", "")]
+PACKS = [("elaichi", "Elaichi", "इलायची", "#3f7d20", "Net weight: 10 g"), ("haldi", "Haldi", "हल्दी", "#c27a05", ""), ("mirch", "Lal Mirch", "लाल मिर्च", "#a81d17", ""), ("dhania", "Dhania", "धनिया", "#7a6a1c", "")]
 X = {"elaichi": (-300, 100, 1400), "haldi": (-170, 270, 1140), "mirch": (60, 560, 680), "dhania": (60, 560, 680)}  # photo x, y, size
 BODY = "M112 60 H688 C684 250 700 520 712 880 C716 930 690 948 640 950 C480 960 320 960 160 950 C110 948 84 930 88 880 C100 520 116 250 112 60Z"
 for k, en, hi, col, net in PACKS:
@@ -15,8 +15,11 @@ for k, en, hi, col, net in PACKS:
 <ellipse cx="400" cy="950" rx="315" ry="24" fill="#10240f" opacity=".3" filter="url(#bl)"/>
 <path d="M112 62 {teeth} L688 62Z" fill="{col}"/>
 <g clip-path="url(#b)"><rect width="800" height="1000" fill="#fdfdf9"/><rect y="52" width="800" height="62" fill="{col}"/><g stroke="#fff" stroke-opacity=".3" stroke-width="2">{"".join(f'<path d="M0 {y}H800"/>' for y in range(66,112,8))}</g>
-<image href="{(IMG/'logo.png').as_uri()}" x="235" y="146" width="330"/>
-<text x="400" y="392" font-family="Alegreya" font-weight="700" font-size="35" fill="#0f4d24">RUDRAVARDHAN NATURALS</text><text x="400" y="426" font-family="Alegreya" font-weight="700" font-size="25" letter-spacing="4" fill="#0b2a63">PRIVATE LIMITED</text><text x="400" y="468" font-family="Dancing Script" font-weight="600" font-size="32" fill="#467a0c">Nature's Goodness, Your Wellness</text>
+<g transform="translate(400 128)"><path d="M0 46C-26 34-34 8-28-10C-8-6 2 16 0 46Z" fill="#5c9a14"/><path d="M0 46C26 34 34 8 28-10C8-6-2 16 0 46Z" fill="#0f4d24"/></g>
+<text x="400" y="282" font-family="Alegreya" font-weight="700" font-size="138" fill="#0f4d24">Manoj</text><text x="400" y="345" font-family="Mukta" font-weight="700" font-size="50" fill="#0b2a63">मनोज</text>
+<path d="M190 372H610" stroke="#5c9a14" stroke-width="3"/>
+<image href="{(IMG/'logo.png').as_uri()}" x="152" y="392" width="118"/>
+<g style="font-family:Mukta"><text x="290" y="410" style="text-anchor:start" font-weight="500" font-size="20" fill="#1c2a22">Manufactured &amp; Distributed by</text><text x="290" y="437" style="text-anchor:start" font-weight="700" font-size="23" fill="#0f4d24">Rudravardhan Naturals</text><text x="290" y="463" style="text-anchor:start" font-weight="700" font-size="23" fill="#0b2a63">Private Limited</text></g>
 <g clip-path="url(#lo)"><image href="{(IMG/f'photo-{k}.jpg').as_uri()}" x="{X[k][0]}" y="{X[k][1]}" width="{X[k][2]}" height="{X[k][2]}" preserveAspectRatio="xMidYMin slice"/></g>
 <path d="M0 496C180 560 420 540 800 500V700C560 650 260 742 0 690Z" fill="{col}"/><path d="M0 690C260 742 560 650 800 700V714C560 664 260 756 0 704Z" fill="#fff"/><path d="M0 704C260 756 560 664 800 714V726C560 676 260 768 0 716Z" fill="#0b2a63"/>
 <text x="400" y="612" font-family="Alegreya" font-weight="700" font-size="76" fill="#fff">{en}</text><text x="400" y="670" font-family="Mukta" font-weight="700" font-size="46" fill="#fff">{hi}</text>
