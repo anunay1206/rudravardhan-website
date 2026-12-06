@@ -7,12 +7,12 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var mem = {};
   var store = {
-    get: function (k, d) { try { var v = localStorage.getItem("rnpl2_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
-    set: function (k, v) { mem[k] = v; try { localStorage.setItem("rnpl2_" + k, JSON.stringify(v)); } catch (e) {} },
-    del: function (k) { delete mem[k]; try { localStorage.removeItem("rnpl2_" + k); } catch (e) {} }
+    get: function (k, d) { try { var v = localStorage.getItem("rnpl3_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return k in mem ? mem[k] : d; } },
+    set: function (k, v) { mem[k] = v; try { localStorage.setItem("rnpl3_" + k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { delete mem[k]; try { localStorage.removeItem("rnpl3_" + k); } catch (e) {} }
   };
   // Remove data left behind by the first version of the site.
-  ["cart", "coupon", "orders", "enquiries", "subscribers", "checkout_draft", "lang"].forEach(function (k) { try { localStorage.removeItem("rnpl_" + k); } catch (e) {} });
+  try { Object.keys(localStorage).forEach(function (k) { if (/^rnpl(2)?_/.test(k)) localStorage.removeItem(k); }); } catch (e) {}
 
   var lang = store.get("lang", "en");
   var L = function (en, hi) { return lang === "hi" ? hi : en; };
@@ -84,7 +84,7 @@
     var t = total(ls);
     return '<dl class="sum">' + row(L("Items", "वस्तुएँ"), ls.reduce(function (s, l) { return s + l.qty; }, 0)) + row(L("Subtotal", "उप-योग"), t == null ? later() : money(t)) +
       row(L("Delivery charges", "डिलीवरी शुल्क"), later()) + row(L("Applicable taxes", "लागू कर"), later()) + row(L("Discount", "छूट"), L("None applied", "कोई नहीं")) + row(L("Final payable amount", "कुल देय राशि"), later()) + '</dl><p class="note">' +
-      L("This is an order request, not a payment. RNPL will confirm availability, price, delivery and payment with you.", "यह एक ऑर्डर अनुरोध है, भुगतान नहीं। RNPL उपलब्धता, कीमत, डिलीवरी और भुगतान की पुष्टि करेगा।") + "</p>";
+      L("RNPL confirms availability, final price and delivery before dispatch. Online payment is in test mode, so no money is taken.", "भेजने से पहले RNPL उपलब्धता, अंतिम कीमत और डिलीवरी की पुष्टि करता है। ऑनलाइन भुगतान टेस्ट मोड में है, कोई पैसा नहीं लिया जाता।") + "</p>";
   }
 
   /* ---- product cards ---- */
@@ -99,32 +99,130 @@
   }
   function grid(el, list) { el.innerHTML = list.map(cardHTML).join(""); }
 
-  /* ---- order requests ---- */
+  /* ---- orders and TEST payments ----
+     No payment is taken. Every payment screen and receipt is marked TEST.
+     Orders are stored only in this browser until a backend is added. */
+  var STATUS = {
+    awaiting: ["Awaiting payment", "भुगतान बाकी", "wait"],
+    failed: ["Payment failed (test)", "भुगतान असफल (टेस्ट)", "bad"],
+    paid: ["Paid (test)", "भुगतान हुआ (टेस्ट)", "ok"],
+    cod: ["Cash on delivery", "कैश ऑन डिलीवरी", "ok"]
+  };
+  var METHOD = { upi: ["UPI", "UPI"], card: ["Card", "कार्ड"], cod: ["Cash on delivery", "कैश ऑन डिलीवरी"] };
+  function orders() { return store.get("orders", []); }
+  function getOrder(id) { return orders().filter(function (o) { return o.id === id; })[0]; }
+  function saveOrder(o) { store.set("orders", orders().map(function (x) { return x.id === o.id ? o : x; })); }
+  function statusHTML(o) { var s = STATUS[o.status]; return '<span class="status ' + s[2] + '">' + L(s[0], s[1]) + "</span>"; }
+  function isDone(o) { return o.status === "paid" || o.status === "cod"; }
+  function amount(o) { return o.total == null ? L("To be confirmed by RNPL", "RNPL द्वारा पुष्टि होगी") : money(o.total); }
   function orderText(o) {
-    var c = o.c, t = ["Order request " + o.id, ""];
+    var c = o.c, t = ["Order " + o.id, ""];
     o.items.forEach(function (i) { t.push("- " + i.name + " (" + (i.w || "pack size to be confirmed") + ") x " + i.qty + (i.price != null ? " = ₹" + i.price * i.qty : "")); });
     if (o.total != null) t.push("Subtotal: ₹" + o.total);
     t.push("", "Name: " + c.name, "Mobile: " + c.phone);
     if (c.email) t.push("Email: " + c.email);
-    t.push("Address: " + [c.address, c.city, c.state].join(", ") + " - " + c.pin, "Preferred payment: " + c.pay);
+    t.push("Address: " + [c.address, c.city, c.state].join(", ") + " - " + c.pin);
+    if (o.method) t.push("Payment: " + METHOD[o.method][0] + (o.status === "paid" ? " (TEST - no money received)" : ""));
     if (c.note) t.push("Note: " + c.note);
     t.push("", "Please confirm availability, price and delivery.");
     return t.join("\n");
   }
-  function itemsHTML(o) { return "<ul>" + o.items.map(function (i) { return "<li>" + esc(i.name) + " (" + esc(sizeName(i.w)) + ") × " + i.qty + "</li>"; }).join("") + "</ul>"; }
-  function when(o) { return new Date(o.date).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN"); }
+  function itemsHTML(o) { return '<ul class="items">' + o.items.map(function (i) { var k = itemId(i); return "<li>" + (k ? '<img src="assets/img/thumb-' + k + '.jpg" alt="" width="40" height="50">' : "") + "<span>" + esc(i.name) + " (" + esc(sizeName(i.w)) + ") × " + i.qty + "</span></li>"; }).join("") + "</ul>"; }
+  function when(d) { return new Date(d).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN"); }
   function addr(o) { return esc([o.c.address, o.c.city, o.c.state].join(", ") + " - " + o.c.pin); }
-  function orderHTML(o) {
-    return '<article class="order"><h3>' + esc(o.id) + "</h3><p><small>" + when(o) + "</small></p>" + itemsHTML(o) + "<p>" + addr(o) + '</p><div class="btns">' +
-      link(wa(orderText(o)), L("Send on WhatsApp", "WhatsApp पर भेजें"), "btn", true) + link(wa("Please share the status of my order request " + o.id), L("Ask for status", "स्थिति पूछें"), "btn line-btn", true) + "</div></article>";
+  function detailsHTML(o) {
+    return '<dl class="sum">' + row(L("Order ID", "ऑर्डर आईडी"), esc(o.id)) + row(L("Order date", "ऑर्डर तारीख"), when(o.date)) + row(L("Status", "स्थिति"), statusHTML(o)) +
+      (o.method ? row(L("Payment method", "भुगतान का तरीका"), L(METHOD[o.method][0], METHOD[o.method][1])) : "") + (o.txn ? row(L("Test transaction", "टेस्ट ट्रांज़ैक्शन"), esc(o.txn)) : "") +
+      row(L("Delivery address", "डिलीवरी पता"), addr(o)) + row(L("Estimated delivery", "अनुमानित डिलीवरी"), later()) + row(L("Order total", "कुल राशि"), amount(o)) + "</dl>";
   }
-  function renderDone(el) {
-    var o = el._order;
-    el.innerHTML = '<div class="panel"><h2>' + L("One last step: send your request", "आखिरी कदम: अनुरोध भेजें") + "</h2><p>" +
-      L("Your request is ready, but RNPL has not received it yet. Send it on WhatsApp or by email.", "आपका अनुरोध तैयार है, पर RNPL को अभी नहीं मिला है। इसे WhatsApp या ईमेल से भेजें।") + '</p><div class="btns">' +
-      link(wa(orderText(o)), L("Send on WhatsApp", "WhatsApp पर भेजें"), "btn", true) + link(mail("Order request " + o.id, orderText(o)), L("Send by email", "ईमेल से भेजें"), "btn line-btn") + "</div>" +
-      '<dl class="sum">' + row(L("Request ID", "अनुरोध आईडी"), esc(o.id)) + row(L("Date", "तारीख"), when(o)) + row(L("Payment", "भुगतान"), L("Not yet requested", "अभी मांगा नहीं गया")) + row(L("Delivery address", "डिलीवरी पता"), addr(o)) + row(L("Estimated delivery", "अनुमानित डिलीवरी"), later()) + row(L("Total", "कुल"), o.total == null ? later() : money(o.total)) + "</dl>" + itemsHTML(o) +
-      "<p>" + link("account.html", L("See my saved requests", "मेरे सेव अनुरोध देखें"), "") + "</p></div>";
+  var TEST = function () { return '<p class="test-flag">' + L("TEST MODE · No real payment is taken", "टेस्ट मोड · कोई असली भुगतान नहीं लिया जाता") + "</p>"; };
+
+  // A QR-looking pattern that encodes nothing, so it can never be paid by mistake.
+  function dummyQR(seed) {
+    var n = 25, s = 0, cells = "", i, x, y;
+    for (i = 0; i < seed.length; i++) s = (s * 31 + seed.charCodeAt(i)) >>> 0;
+    var rnd = function () { s = (s * 1103515245 + 12345) >>> 0; return s / 4294967296; };
+    var finder = function (x0, y0) { return '<rect x="' + x0 + '" y="' + y0 + '" width="7" height="7"/><rect x="' + (x0 + 1) + '" y="' + (y0 + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (x0 + 2) + '" y="' + (y0 + 2) + '" width="3" height="3"/>'; };
+    for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
+      var inF = (x < 8 && y < 8) || (x > n - 9 && y < 8) || (x < 8 && y > n - 9), inMid = x > 8 && x < 16 && y > 9 && y < 15;
+      if (!inF && !inMid && rnd() < 0.48) cells += '<rect x="' + x + '" y="' + y + '" width="1" height="1"/>';
+    }
+    return '<svg class="qr" viewBox="-2 -2 29 29" role="img" aria-label="' + L("Dummy QR code for testing", "टेस्ट के लिए डमी QR कोड") + '"><rect x="-2" y="-2" width="29" height="29" fill="#fff"/><g fill="#0b2a63">' + cells + finder(0, 0) + finder(n - 7, 0) + finder(0, n - 7) +
+      '</g><rect x="7.6" y="10.2" width="9.8" height="4.6" rx=".6" fill="#fff" stroke="#b3261e" stroke-width=".3"/><text x="12.5" y="13.4" font-size="2" font-weight="700" text-anchor="middle" fill="#b3261e" font-family="Arial">DUMMY</text></svg>';
+  }
+  var pay = { method: "upi", failed: false };
+  function renderPayment(el) {
+    var o = getOrder(params.get("id"));
+    if (!o) { el.innerHTML = '<div class="panel empty"><p>' + L("Order not found.", "ऑर्डर नहीं मिला।") + "</p>" + link("orders.html", L("Go to my orders", "मेरे ऑर्डर देखें"), "btn") + "</div>"; return; }
+    if (isDone(o)) { location.replace("confirmation.html?id=" + encodeURIComponent(o.id)); return; }
+    var m = pay.method, body;
+    var devBtns = '<div class="dev"><p><b>' + L("Developer controls", "डेवलपर बटन") + "</b> · " + L("simulate the bank's reply", "बैंक का जवाब दिखाएं") + '</p><div class="btns"><button class="btn ok-btn" data-pay="accept">' + L("Accept (success)", "स्वीकार (सफल)") + '</button><button class="btn bad-btn" data-pay="reject">' + L("Reject (fail)", "अस्वीकार (असफल)") + "</button></div></div>";
+    if (m === "upi") body = '<div class="qr-box">' + dummyQR(o.id) + "<p><b>" + L("Scan to pay", "स्कैन करके भुगतान करें") + "</b><br><small>" + L("Dummy QR for development. It cannot be paid.", "डेवलपमेंट के लिए डमी QR। इससे भुगतान नहीं हो सकता।") + "</small></p></div>" + devBtns;
+    else if (m === "card") body = '<p class="note">' + L("Card entry is not connected yet. In test mode no card details are asked for. Use the buttons below to simulate the result.", "कार्ड भुगतान अभी जुड़ा नहीं है। टेस्ट मोड में कार्ड की जानकारी नहीं मांगी जाती। नीचे के बटन से परिणाम देखें।") + "</p>" + devBtns;
+    else body = "<p>" + L("Pay in cash when your order is delivered. RNPL will call to confirm the order and amount before dispatch.", "डिलीवरी के समय नकद भुगतान करें। भेजने से पहले RNPL ऑर्डर और राशि की पुष्टि करेगा।") + '</p><button class="btn" data-pay="cod">' + L("Place order", "ऑर्डर करें") + "</button>";
+    el.innerHTML = TEST() + '<div class="two"><div class="panel"><h2>' + L("Choose a payment method", "भुगतान का तरीका चुनें") + "</h2>" +
+      (pay.failed ? '<p class="alert">' + L("Payment failed (test). Try again or choose another method.", "भुगतान असफल (टेस्ट)। फिर से कोशिश करें या दूसरा तरीका चुनें।") + "</p>" : "") +
+      '<div class="methods" role="radiogroup">' + ["upi", "card", "cod"].map(function (k) { return '<button class="method" role="radio" data-method="' + k + '" aria-checked="' + (k === m) + '">' + L(METHOD[k][0], METHOD[k][1]) + "</button>"; }).join("") + "</div>" + body +
+      '</div><aside class="panel"><h2>' + L("Order summary", "ऑर्डर सारांश") + "</h2>" + itemsHTML(o) + detailsHTML(o) + "</aside></div>";
+  }
+  function renderConfirm(el) {
+    var o = getOrder(params.get("id"));
+    if (!o || !isDone(o)) { el.innerHTML = '<div class="panel empty"><p>' + L("This order is not confirmed yet.", "यह ऑर्डर अभी पक्का नहीं है।") + "</p>" + link(o ? "payment.html?id=" + encodeURIComponent(o.id) : "orders.html", L("Continue", "आगे बढ़ें"), "btn") + "</div>"; return; }
+    var paid = o.status === "paid";
+    el.innerHTML = TEST() + '<div class="panel confirm"><div class="tick" aria-hidden="true">✓</div><h2>' + (paid ? L("Payment successful (test)", "भुगतान सफल (टेस्ट)") : L("Order placed: cash on delivery", "ऑर्डर हो गया: कैश ऑन डिलीवरी")) + "</h2><p>" +
+      L("Thank you. Download your receipt; you will then be taken to your orders.", "धन्यवाद। रसीद डाउनलोड करें; इसके बाद आप अपने ऑर्डर पर पहुँच जाएंगे।") + '</p><div class="btns"><button class="btn" data-receipt="' + esc(o.id) + '" data-then="orders.html">' + L("Download receipt", "रसीद डाउनलोड करें") + "</button>" +
+      link("orders.html", L("Go to my orders", "मेरे ऑर्डर देखें"), "btn line-btn") + "</div>" + detailsHTML(o) + itemsHTML(o) + "<p>" +
+      link(wa(orderText(o)), L("Send order details to RNPL on WhatsApp", "ऑर्डर विवरण WhatsApp पर RNPL को भेजें"), "", true) + "</p></div>";
+  }
+  var STAGES = [["Order Placed", "ऑर्डर हुआ"], ["Order Confirmed", "पुष्टि हुई"], ["Processing", "तैयारी"], ["Shipped", "भेजा गया"], ["Out for Delivery", "डिलीवरी के लिए निकला"], ["Delivered", "डिलीवर हुआ"]];
+  function orderHTML(o) {
+    var done = isDone(o);
+    return '<article class="panel order"><div class="order-top"><h2>' + esc(o.id) + "</h2>" + statusHTML(o) + "</div><p><small>" + when(o.date) + "</small></p>" + itemsHTML(o) +
+      '<ol class="stages">' + STAGES.map(function (s, i) { return '<li class="' + (done && i === 0 ? "on" : "") + '">' + L(s[0], s[1]) + "</li>"; }).join("") + "</ol>" +
+      '<details><summary>' + L("Order details", "ऑर्डर विवरण") + "</summary>" + detailsHTML(o) + "</details>" + '<div class="btns">' +
+      (done ? '<button class="btn" data-receipt="' + esc(o.id) + '">' + L("Download receipt", "रसीद डाउनलोड करें") + "</button>" : link("payment.html?id=" + encodeURIComponent(o.id), L("Complete payment", "भुगतान पूरा करें"), "btn")) +
+      link(wa("Please share the status of my order " + o.id), L("Ask for status", "स्थिति पूछें"), "btn line-btn", true) + link(wa(orderText(o)), L("Send to RNPL", "RNPL को भेजें"), "", true) + "</div></article>";
+  }
+
+  /* ---- PDF receipt (jsPDF loaded only when needed) ---- */
+  var pdfLib;
+  function loadPdf() {
+    if (pdfLib) return pdfLib;
+    pdfLib = new Promise(function (ok, fail) { var s = document.createElement("script"); s.src = "https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"; s.onload = function () { ok(window.jspdf.jsPDF); }; s.onerror = function () { pdfLib = null; fail(); }; document.head.appendChild(s); });
+    return pdfLib;
+  }
+  function itemId(i) { if (i.id) return i.id; var p = P.filter(function (x) { return x.name.en === i.name; })[0]; return p && p.id; }
+  function imgData(src) {
+    return fetch(src).then(function (r) { return r.blob(); }).then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }).catch(function () { return null; });
+  }
+  function receipt(o) {
+    var rs = function (n) { return "Rs. " + Number(n).toLocaleString("en-IN"); };
+    return Promise.all([loadPdf(), imgData("assets/img/logo-receipt.jpg")].concat(o.items.map(function (i) { var k = itemId(i); return k ? imgData("assets/img/thumb-" + k + ".jpg") : null; }))).then(function (r) {
+      var doc = new r[0]({ unit: "mm", format: "a4" }), y = 18, G = [15, 77, 36], N = [11, 42, 99];
+      if (r[1]) doc.addImage(r[1], "JPEG", 15, 12, 32, 19.3);
+      doc.setFont("helvetica", "bold"); doc.setFontSize(15); doc.setTextColor.apply(doc, G); doc.text("Rudravardhan Naturals Private Limited", 52, 19);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(80);
+      doc.text(["CIN: " + CFG.cin, CFG.address.join(", "), CFG.phone + "  |  " + CFG.email], 52, 24.5);
+      doc.setDrawColor(92, 154, 20); doc.setLineWidth(.8); doc.line(15, 37, 195, 37);
+      doc.setTextColor(179, 38, 30); doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+      doc.text("TEST RECEIPT - NOT A TAX INVOICE - NO REAL PAYMENT RECEIVED", 105, 45, { align: "center" });
+      doc.setTextColor.apply(doc, N); doc.setFontSize(14); doc.text(o.status === "paid" ? "Payment receipt" : "Order receipt (cash on delivery)", 15, 56);
+      y = 64; doc.setFontSize(10);
+      [["Receipt no.", "RCPT-" + o.id.replace(/^RNPL-/, "")], ["Order ID", o.id], ["Order date", new Date(o.date).toLocaleString("en-IN")], ["Payment method", METHOD[o.method][0]], ["Payment status", STATUS[o.status][0]], ["Test transaction", o.txn || "-"],
+       ["Customer", o.c.name], ["Mobile", o.c.phone], ["Delivery address", [o.c.address, o.c.city, o.c.state].join(", ") + " - " + o.c.pin]].forEach(function (k) {
+        doc.setFont("helvetica", "bold"); doc.setTextColor(60); doc.text(k[0], 15, y);
+        doc.setFont("helvetica", "normal"); doc.setTextColor(20); var t = doc.splitTextToSize(String(k[1]), 125); doc.text(t, 65, y); y += 6.5 * t.length;
+      });
+      y += 4; doc.setFillColor(233, 242, 221); doc.rect(15, y - 5, 180, 8, "F"); doc.setFont("helvetica", "bold"); doc.setTextColor.apply(doc, G);
+      doc.text("Item", 33, y); doc.text("Pack", 112, y); doc.text("Qty", 140, y); doc.text("Amount", 193, y, { align: "right" }); y += 8;
+      doc.setFont("helvetica", "normal"); doc.setTextColor(20);
+      o.items.forEach(function (i, n) { var im = r[2 + n]; if (im) doc.addImage(im, "JPEG", 17, y - 4, 12, 15); var ty = y + 4; doc.text(doc.splitTextToSize(i.name, 75), 33, ty); doc.text(i.w || "On enquiry", 112, ty); doc.text(String(i.qty), 140, ty); doc.text(i.price != null ? rs(i.price * i.qty) : "To be confirmed", 193, ty, { align: "right" }); y += 19; if (y > 250) { doc.addPage(); y = 20; } });
+      doc.setDrawColor(200); doc.setLineWidth(.3); doc.line(15, y - 4, 195, y - 4); doc.setFont("helvetica", "bold");
+      doc.text("Total", 140, y + 2); doc.text(o.total != null ? rs(o.total) : "To be confirmed by RNPL", 193, y + 2, { align: "right" });
+      doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(110);
+      doc.text(["Generated by the RNPL website in test mode for development. This document does not confirm any payment.", "Products: Manoj brand, manufactured and distributed by Rudravardhan Naturals Private Limited."], 15, 280);
+      doc.save("RNPL-receipt-" + o.id + ".pdf");
+    });
   }
 
   /* ---- render everything that depends on state ---- */
@@ -133,28 +231,29 @@
     var ls = lines(), n = ls.reduce(function (s, l) { return s + l.qty; }, 0), el;
     $$(".count").forEach(function (c) { c.textContent = n; c.hidden = !n; });
     $(".drawer-body").innerHTML = ls.length ? ls.map(lineHTML).join("") : emptyCart();
-    $(".drawer-foot").innerHTML = ls.length ? link("checkout.html", L("Continue to order request", "ऑर्डर अनुरोध पर जाएं"), "btn") + link("cart.html", L("View cart", "कार्ट देखें"), "btn line-btn") : "";
+    $(".drawer-foot").innerHTML = ls.length ? link("checkout.html", L("Checkout", "चेकआउट"), "btn") + link("cart.html", L("View cart", "कार्ट देखें"), "btn line-btn") : "";
     if ((el = $("#featured"))) grid(el, P.slice(0, 4));
     if ((el = $("#grid"))) renderShop(el);
     if ((el = $("#buybox"))) renderBuy(el);
     if ((el = $("#related"))) grid(el, P.filter(function (p) { return p.id !== el.dataset.id; }).slice(0, 4));
-    if ((el = $("#cart"))) el.innerHTML = ls.length ? '<div class="two"><div class="panel">' + ls.map(lineHTML).join("") + '</div><aside class="panel"><h2>' + L("Summary", "सारांश") + "</h2>" + summaryHTML(ls) + link("checkout.html", L("Continue to order request", "ऑर्डर अनुरोध पर जाएं"), "btn") + "</aside></div>" : emptyCart();
+    if ((el = $("#cart"))) el.innerHTML = ls.length ? '<div class="two"><div class="panel">' + ls.map(lineHTML).join("") + '</div><aside class="panel"><h2>' + L("Summary", "सारांश") + "</h2>" + summaryHTML(ls) + link("checkout.html", L("Checkout", "चेकआउट"), "btn") + "</aside></div>" : emptyCart();
     if ((el = $("#checkout"))) {
-      var done = $("#done");
-      $("#checkout-form").hidden = !!done._order || !ls.length;
-      $("#checkout-empty").hidden = !!done._order || ls.length > 0;
+      $("#checkout-form").hidden = !ls.length;
+      $("#checkout-empty").hidden = ls.length > 0;
       $("#checkout-empty").innerHTML = emptyCart();
       $("#checkout-sum").innerHTML = ls.map(function (l) { return '<p class="mini">' + esc(pl(l.p.name)) + " <small>(" + esc(sizeName(l.w)) + ")</small> × " + l.qty + "</p>"; }).join("") + summaryHTML(ls);
-      if (done._order) renderDone(done);
     }
     if ((el = $("#wishlist"))) {
       var ws = P.filter(function (p) { return store.get("wish", []).indexOf(p.id) > -1; });
       if (ws.length) grid(el, ws); else el.innerHTML = "<p>" + L("No saved products yet. Tap the heart on a product to keep it here.", "अभी कोई उत्पाद सेव नहीं है। उत्पाद पर दिल का निशान दबाएं।") + "</p>";
     }
     if ((el = $("#orders"))) {
-      var os = store.get("orders", []);
-      el.innerHTML = os.length ? os.slice().reverse().map(orderHTML).join("") : "<p>" + L("No order requests have been prepared on this device.", "इस डिवाइस पर कोई ऑर्डर अनुरोध नहीं बना है।") + "</p>";
+      var os = orders();
+      el.innerHTML = os.length ? os.slice().reverse().map(orderHTML).join("") : '<div class="panel empty"><p>' + L("You have no orders yet.", "अभी कोई ऑर्डर नहीं है।") + "</p>" + link("shop.html", L("Browse products", "उत्पाद देखें"), "btn") + "</div>";
     }
+    $$(".ocount").forEach(function (c) { var k = orders().length; c.textContent = k; c.hidden = !k; });
+    if ((el = $("#payment"))) renderPayment(el);
+    if ((el = $("#confirm"))) renderConfirm(el);
   }
   function renderShop(el) {
     var q = $("#q").value.trim().toLowerCase(), so = $("#sort").value, none = $("#none");
@@ -215,7 +314,25 @@
       add($("#buybox").dataset.id, sel.w, sel.q);
       if ("pbuy" in d) location.href = "checkout.html"; else openPanel($(".drawer"));
     }
-    else if ("wipe" in d && confirm(L("Delete your saved cart, wishlist, address and requests from this device?", "इस डिवाइस से कार्ट, विशलिस्ट, पता और अनुरोध हटाएं?"))) {
+    else if (d.method) { pay.method = d.method; pay.failed = false; render(); }
+    else if (d.pay) {
+      var o = getOrder(params.get("id"));
+      if (!o) return;
+      o.method = pay.method;
+      if (d.pay === "reject") { o.status = "failed"; saveOrder(o); pay.failed = true; render(); toast(L("Payment failed (test)", "भुगतान असफल (टेस्ट)")); return; }
+      o.status = d.pay === "cod" ? "cod" : "paid"; o.method = d.pay === "cod" ? "cod" : pay.method;
+      if (o.status === "paid") o.txn = "TEST-" + Math.random().toString(36).slice(2, 10).toUpperCase();
+      o.placedAt = new Date().toISOString(); saveOrder(o); saveCart([]);
+      location.href = "confirmation.html?id=" + encodeURIComponent(o.id);
+    }
+    else if (d.receipt) {
+      b.disabled = true;
+      receipt(getOrder(d.receipt)).then(function () {
+        toast(L("Receipt downloaded", "रसीद डाउनलोड हुई"));
+        if (d.then) setTimeout(function () { location.href = d.then; }, 1500);
+      }, function () { toast(L("Could not create the receipt. Check your connection and try again.", "रसीद नहीं बन सकी। इंटरनेट जांचकर फिर कोशिश करें।")); }).then(function () { b.disabled = false; });
+    }
+    else if ("wipe" in d && confirm(L("Delete your saved cart, wishlist, address and orders from this device?", "इस डिवाइस से कार्ट, विशलिस्ट, पता और ऑर्डर हटाएं?"))) {
       ["cart", "wish", "orders", "profile"].forEach(store.del); location.reload();
     }
   });
@@ -243,10 +360,10 @@
   if (prof) prof.addEventListener("submit", function (e) { e.preventDefault(); store.set("profile", formData(prof)); toast(L("Saved on this device", "इस डिवाइस पर सेव हुआ")); });
   if (ck) ck.addEventListener("submit", function (e) {
     e.preventDefault();
-    var ls = lines(), os = store.get("orders", []);
-    var o = { id: "RNPL-REQ-" + Date.now().toString(36).toUpperCase(), date: new Date().toISOString(), c: formData(ck), total: total(ls), items: ls.map(function (l) { return { name: l.p.name.en, w: l.w, qty: l.qty, price: l.price }; }) };
+    var ls = lines(), os = orders();
+    var o = { id: "RNPL-" + Date.now().toString(36).toUpperCase(), date: new Date().toISOString(), status: "awaiting", c: formData(ck), total: total(ls), items: ls.map(function (l) { return { id: l.id, name: l.p.name.en, w: l.w, qty: l.qty, price: l.price }; }) };
     os.push(o); store.set("orders", os);
-    $("#done")._order = o; saveCart([]); window.scrollTo(0, 0);
+    location.href = "payment.html?id=" + encodeURIComponent(o.id);
   });
   if ($("#q")) { $("#q").value = params.get("q") || ""; $("#q").addEventListener("input", render); $("#sort").addEventListener("change", render); }
   window.addEventListener("storage", render);

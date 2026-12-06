@@ -19,11 +19,11 @@ FAQ = [
   ("Where can I find product ingredients?", "सामग्री की जानकारी कहाँ मिलेगी?", "Please refer to the product label. Verified ingredient details will also be added to each product page.", "कृपया उत्पाद का लेबल देखें। सत्यापित जानकारी उत्पाद पेज पर भी जोड़ी जाएगी।"),
   ("How should products be stored?", "उत्पाद कैसे रखें?", "Follow the instructions on the pack. As a general practice, keep spices in a closed container in a cool, dry place.", "पैक पर दिए निर्देश मानें। सामान्य तौर पर मसालों को बंद डिब्बे में ठंडी, सूखी जगह रखें।")]),
  ("Orders and Payments", "ऑर्डर और भुगतान", [
-  ("How can I place an order?", "ऑर्डर कैसे करें?", "Add products to your cart, fill in your delivery details, then send the prepared request to us on WhatsApp or by email. An order is accepted only after RNPL confirms it.", "उत्पाद कार्ट में डालें, डिलीवरी विवरण भरें और तैयार अनुरोध WhatsApp या ईमेल से भेजें। RNPL की पुष्टि के बाद ही ऑर्डर स्वीकार माना जाएगा।"),
-  ("What payment methods are accepted?", "भुगतान के कौन से तरीके हैं?", "Online payment is not active on the website yet. Tell us your preferred method and we will share the available options when confirming your order.", "वेबसाइट पर ऑनलाइन भुगतान अभी चालू नहीं है। अपना पसंदीदा तरीका बताएं; ऑर्डर की पुष्टि पर उपलब्ध विकल्प बताए जाएंगे।"),
-  ("How can I check my order status?", "ऑर्डर की स्थिति कैसे देखें?", "Open My Account and use Ask for status, or contact us with your request ID.", "मेरा खाता खोलकर ‘स्थिति पूछें’ दबाएं, या अनुरोध आईडी के साथ संपर्क करें।"),
+  ("How can I place an order?", "ऑर्डर कैसे करें?", "Add products to your cart, enter your delivery details at checkout and choose a payment method. Online payments are currently in test mode, and RNPL confirms every order before dispatch.", "उत्पाद कार्ट में डालें, चेकआउट पर डिलीवरी विवरण भरें और भुगतान का तरीका चुनें। ऑनलाइन भुगतान अभी टेस्ट मोड में है, और RNPL हर ऑर्डर की पुष्टि करता है।"),
+  ("What payment methods are accepted?", "भुगतान के कौन से तरीके हैं?", "The payment page offers UPI, card and cash on delivery. Online payment is in test mode and no money is taken yet, so RNPL will share payment details when confirming your order.", "भुगतान पेज पर UPI, कार्ड और कैश ऑन डिलीवरी के विकल्प हैं। ऑनलाइन भुगतान टेस्ट मोड में है और अभी कोई पैसा नहीं लिया जाता।"),
+  ("How can I check my order status?", "ऑर्डर की स्थिति कैसे देखें?", "Open My Orders, next to the cart, and use Ask for status, or contact us with your order ID.", "कार्ट के पास ‘मेरे ऑर्डर’ खोलकर ‘स्थिति पूछें’ दबाएं, या ऑर्डर आईडी के साथ संपर्क करें।"),
   ("Can I modify an order after placing it?", "क्या ऑर्डर बदला जा सकता है?", "Contact us as soon as possible with your request ID and we will tell you whether a change is possible.", "अनुरोध आईडी के साथ जल्द संपर्क करें; हम बताएंगे कि बदलाव संभव है या नहीं।"),
-  ("How will I receive my order confirmation?", "ऑर्डर की पुष्टि कैसे मिलेगी?", "RNPL will reply using the contact details you send with your request.", "RNPL आपके भेजे गए संपर्क विवरण पर जवाब देगी।")]),
+  ("How will I receive my order confirmation?", "ऑर्डर की पुष्टि कैसे मिलेगी?", "A confirmation page with a downloadable receipt appears after checkout, and RNPL confirms the order using your contact details.", "चेकआउट के बाद रसीद के साथ पुष्टि पेज दिखता है, और RNPL आपके संपर्क विवरण पर पुष्टि करता है।")]),
  ("Shipping and Returns", "डिलीवरी और वापसी", [
   ("Where does RNPL deliver?", "RNPL कहाँ डिलीवरी करती है?", "Share your PIN code and we will confirm whether delivery is available.", "अपना पिन कोड भेजें; हम डिलीवरी की पुष्टि करेंगे।"),
   ("How long does delivery take?", "डिलीवरी में कितना समय लगता है?", "The expected time depends on your location and is shared when your order is confirmed.", "समय आपके स्थान पर निर्भर है और ऑर्डर की पुष्टि पर बताया जाता है।"),
@@ -64,9 +64,9 @@ POSTS = {
 # slug: (title, intro, [(heading, html)])
 POLICIES = {
  "privacy": ("Privacy Policy", "How information is handled when you use this website.", [
-  ("What this website collects", "<p>This website has no customer database. Your cart, wishlist, language choice, saved address and prepared order requests are kept in your own browser. RNPL receives information only when you choose to send it by WhatsApp, email or phone.</p>"),
+  ("What this website collects", "<p>This website has no customer database. Your cart, wishlist, language choice, saved address and orders are kept in your own browser. RNPL receives information only when you choose to send it by WhatsApp, email or phone.</p>"),
   ("Information you may send us", "<p>This can include your name, mobile number, email, delivery address, business details, the products you want and your message. Please do not send card numbers, passwords, OTPs or UPI PINs.</p>"),
-  ("Payment-related information", "<p>The website does not collect payments or payment details. If a payment gateway is added, this policy will be updated first.</p>"),
+  ("Payment-related information", "<p>The website does not collect payments or payment details. The payment page is in test mode and asks for no card or UPI details. If a payment gateway is added, this policy will be updated first.</p>"),
   ("Why we use it", "<p>To reply to enquiries, confirm and deliver orders, provide support, and meet applicable legal requirements. Product updates are sent only if you ask for them.</p>"),
   ("Service providers", "<p>The site is hosted on GitHub Pages and loads fonts from Google Fonts. These providers may receive technical data such as your IP address. WhatsApp and your email provider handle messages under their own policies. Delivery partners may receive the details needed for delivery.</p>"),
   ("Cookies and analytics", "<p>This website does not set advertising cookies or run analytics. Browser storage is used for the features described above.</p>"),
@@ -74,11 +74,11 @@ POLICIES = {
   ("Your choices and rights", f"<p>Subject to applicable Indian law, including the Digital Personal Data Protection Act, 2023 as it comes into force, you may ask to access, correct or delete personal data you sent us, or withdraw consent. Write to {CONTACT}.</p>")]),
  "terms": ("Terms and Conditions", "The terms for using this website and sending order requests.", [
   ("Using this website", f"<p>This website is operated by {WHO}. Please use it lawfully and do not attempt to disrupt it.</p>"),
-  ("Customer registration", "<p>Online registration is not currently offered. My Account stores details only on your device.</p>"),
+  ("Customer registration", "<p>Online registration is not currently offered. My Account and My Orders store details only on your device.</p>"),
   ("Product descriptions", "<p>Images show concept packaging and reference photographs unless stated otherwise. Please rely on the physical label for ingredients, dates and other mandatory information.</p>"),
   ("Pricing", "<p>Where a product shows Price on enquiry, RNPL will tell you the price, taxes and delivery charges before accepting an order.</p>"),
-  ("Orders and acceptance", "<p>Sending a request is an enquiry, not a completed purchase. A contract is formed only when RNPL confirms your order. A request may be declined, for example if a product is unavailable.</p>"),
-  ("Payment", "<p>Payment instructions are given by RNPL on order confirmation. Verify them using the contact details on this website before paying.</p>"),
+  ("Orders and acceptance", "<p>An order placed on the website is accepted only when RNPL confirms it. An order may be declined, for example if a product is unavailable.</p>"),
+  ("Payment", "<p>Online payment is currently in test mode and no money is collected through the website. Payment instructions are given by RNPL on order confirmation. Verify them using the contact details on this website before paying.</p>"),
   ("Cancellation", '<p>See the <a href="cancellation.html">Cancellation Policy</a>.</p>'),
   ("Intellectual property", "<p>The RNPL name, logo and website content may not be reused commercially without permission.</p>"),
   ("Liability", "<p>Nothing in these terms limits rights that cannot be limited under applicable consumer law. Subject to that, RNPL is not responsible for interruptions to the website or for third-party services.</p>"),
