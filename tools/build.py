@@ -11,7 +11,11 @@ CFG = dict(name="Rudravardhan Naturals Private Limited", person="Manoj Sharma", 
            social={})  # e.g. {"Instagram": "https://..."} – official accounts only
 src = (ROOT / "assets/js/products.js").read_text(encoding="utf-8")
 PRODUCTS = json.loads(re.search(r"window\.RNPL_PRODUCTS = (\[.*\]);", src, re.S).group(1))
-VER = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("assets/css/site.css", "assets/js/site.js", "assets/js/products.js"))).hexdigest()[:8]
+# Product text goes into HTML, so escape it (it can come from the admin page).
+for _x in PRODUCTS:
+    for _k in ("name", "short", "overview", "uses", "character"):
+        if isinstance(_x.get(_k), dict): _x[_k] = {_l: html.escape(_v or "") for _l, _v in _x[_k].items()}
+VER = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("assets/css/site.css", "assets/js/site.js", "assets/js/products.js", "assets/js/admin.js"))).hexdigest()[:8]
 e = html.escape
 
 def t(en, hi, tag="span", attrs=""):
@@ -41,7 +45,7 @@ def ld(d): return '<script type="application/ld+json">' + json.dumps(d, ensure_a
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": CFG["name"], "alternateName": "RNPL", "url": BASE, "logo": BASE + "assets/img/logo.png", "email": CFG["email"], "telephone": CFG["tel"],
        "address": {"@type": "PostalAddress", "streetAddress": "G-69, Varun Nagar, Rajharsh Colony, Kolar Road", "addressLocality": "Bhopal", "addressRegion": "Madhya Pradesh", "postalCode": "462042", "addressCountry": "IN"}}
 
-def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png"):
+def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", js=""):
     cur = fn if any(fn == n[0] for n in NAV) else {"product": "shop.html", "blog": "blog.html"}.get(fn.split("-")[0], "")
     nav = "".join(t(en, hi, "a", f'href="{u}"' + (' aria-current="page"' if u == cur else "")) for u, en, hi in NAV)
     bc = ""
@@ -88,7 +92,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png"):
 </div><div class="legal-line"><p>© 2026 {CFG["name"]} (RNPL) · CIN: {CFG["cin"]} · {a("photo-credits.html", "Photo credits", "फोटो क्रेडिट")}</p></div></div></footer>
 <a class="wa" href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener" aria-label="WhatsApp">{WA}</a><div class="toast" role="status"></div>
 <script>window.RNPL_CONFIG={json.dumps({k: CFG[k] for k in ("whatsapp", "email", "phone", "cin", "address")}, ensure_ascii=False)}</script>
-<script src="assets/js/products.js?v={VER}"></script><script src="assets/js/site.js?v={VER}"></script>
+<script src="assets/js/products.js?v={VER}"></script><script src="assets/js/site.js?v={VER}"></script>{js}
 </body></html>
 ''', encoding="utf-8", newline="\n")
 
@@ -152,14 +156,16 @@ shop = shop[:-6] + TAGLINE + '</div>'
 shop += sec('<div class="tools"><input id="q" type="search" placeholder="Search products" data-hi-ph="उत्पाद खोजें" aria-label="Search products"><select id="sort" aria-label="Sort"><option value="" data-hi="क्रम चुनें">Sort products</option><option value="name" data-hi="नाम">Name</option><option value="low" data-hi="कीमत: कम से ज़्यादा">Price: low to high</option><option value="high" data-hi="कीमत: ज़्यादा से कम">Price: high to low</option></select><div class="chips">' + t("All", "सभी", "button", 'class="chip" data-cat="all"') + "".join(t(c[1], c[2], "button", f'class="chip" data-cat="{c[0]}"') for c in CATS) + f'</div></div><div class="grid" id="grid"></div><p id="none" class="empty" hidden></p>{p("Images show concept packaging. Please refer to the physical product label for complete details.", "चित्र पैकिंग का प्रारूप हैं। पूरी जानकारी के लिए उत्पाद का लेबल देखें।", "note")}')
 page("shop.html", "Manoj Elaichi and Masale | Products | RNPL", "Browse Manoj Elaichi, Haldi, Lal Mirch and Dhania from Rudravardhan Naturals Private Limited.", shop, [(None, "Products", "उत्पाद")])
 for x in PRODUCTS:
-    c = next(c for c in CATS if c[0] == x["cat"])
+    x.setdefault("img", "assets/img/logo.webp"); x.setdefault("photo", x["img"]); x.setdefault("character", {"en": x["short"]["en"], "hi": x["short"]["hi"]})
+    x.setdefault("uses", {"en": "", "hi": ""}); x.setdefault("overview", x["short"])
+    c = next((c for c in CATS if c[0] == x["cat"]), CATS[1])
     sizes = [s["w"] for s in x["sizes"] if s["w"]]
     rows = [("Brand", "ब्रांड", t("Manoj", "मनोज")), ("Category", "श्रेणी", t(c[1], c[2])), ("Available pack sizes", "पैक साइज़", (e(", ".join(sizes)) if sizes else tbc())), ("Net weight", "शुद्ध वज़न", t("As per selected pack", "चुने गए पैक के अनुसार") if sizes else tbc()), ("Ingredients", "सामग्री", tbc()), ("Nutritional information", "पोषण जानकारी", tbc()), ("Country of origin", "मूल देश", tbc()), ("Manufacturer and distributor", "निर्माता और वितरक", CFG["name"]), ("Shelf life", "उपयोग अवधि", tbc()), ("Manufacturing and best-before dates", "निर्माण और उपयोग तिथि", t("See product label", "उत्पाद लेबल देखें")), ("FSSAI licence / registration", "FSSAI लाइसेंस / पंजीकरण", tbc())]
-    b = f'<section style="padding-top:24px"><div class="wrap pd"><div><div class="pd-img"><img id="pd-main" src="{x["img"]}" alt="{e(x["name"]["en"])}" width="800" height="1000"></div><div class="thumbs"><button data-img="{x["img"]}" aria-pressed="true" aria-label="Show concept packaging"><img src="{x["img"]}" alt=""></button><button data-img="{x["photo"]}" aria-pressed="false" aria-label="Show spice photo"><img src="{x["photo"]}" alt=""></button></div>{p("Concept packaging and reference photo. The actual product and pack may look different.", "पैकिंग का प्रारूप और संदर्भ फोटो। वास्तविक उत्पाद और पैक अलग दिख सकते हैं।", "caption")}</div><div>{h(1, x["name"]["en"], x["name"]["hi"])}{p(x["short"]["en"], x["short"]["hi"])}{p("Manufactured and distributed by Rudravardhan Naturals Private Limited", "निर्माता और वितरक: रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड", "caption")}{TAGLINE}<div id="buybox" data-id="{x["id"]}"></div></div></div></section>'
+    b = f'<section style="padding-top:24px"><div class="wrap pd"><div><div class="pd-img"><img id="pd-main" src="{x["img"]}" alt="{e(x["name"]["en"])}" width="800" height="1000"></div>{"" if x["photo"] == x["img"] else f'<div class="thumbs"><button data-img="{x["img"]}" aria-pressed="true" aria-label="Show concept packaging"><img src="{x["img"]}" alt=""></button><button data-img="{x["photo"]}" aria-pressed="false" aria-label="Show spice photo"><img src="{x["photo"]}" alt=""></button></div>'}{p("Concept packaging and reference photo. The actual product and pack may look different.", "पैकिंग का प्रारूप और संदर्भ फोटो। वास्तविक उत्पाद और पैक अलग दिख सकते हैं।", "caption")}</div><div>{h(1, x["name"]["en"], x["name"]["hi"])}{p(x["short"]["en"], x["short"]["hi"])}{p("Manufactured and distributed by Rudravardhan Naturals Private Limited", "निर्माता और वितरक: रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड", "caption")}{TAGLINE}<div id="buybox" data-id="{x["id"]}"></div></div></div></section>'
     b += sec(f'<div class="pd"><div>{h(2, "Overview", "परिचय")}{p(x["overview"]["en"], x["overview"]["hi"])}{h(2, "Key Features", "मुख्य बातें")}<ul>{t(x["character"]["en"], x["character"]["hi"], "li")}{t("Packaging: " + ("available in " + ", ".join(sizes) if sizes else "pack size confirmed on enquiry"), "पैकिंग: " + (", ".join(sizes) if sizes else "पैक साइज़ पूछताछ पर"), "li")}{t("Storage: closed container, cool and dry place", "भंडारण: बंद डिब्बा, ठंडी और सूखी जगह", "li")}<li>{t("Quality specifications", "गुणवत्ता विवरण")}: {tbc()}</li></ul>{h(2, "Common Uses", "सामान्य उपयोग")}{p(x["uses"]["en"], x["uses"]["hi"])}{h(2, "Storage", "रखने का तरीका")}{p("Follow the instructions on the pack. In general, keep spices in a closed container in a cool, dry place.", "पैक के निर्देश मानें। सामान्य तौर पर मसालों को बंद डिब्बे में ठंडी, सूखी जगह रखें।")}{h(2, "Customer Reviews", "ग्राहक समीक्षाएँ")}{REVIEW}</div><div>{h(2, "Specifications", "विवरण")}<table class="spec">{"".join(f"<tr>{t(r, rh, 'th', 'scope=row')}<td>{v}</td></tr>" for r, rh, v in rows)}</table></div></div>', "mist")
     b += sec(f'{h(2, "Related Products", "संबंधित उत्पाद")}<div class="grid" id="related" data-id="{x["id"]}"></div>')
     page(f'product-{x["id"]}.html', f'{x["name"]["en"]} | RNPL', f'{x["name"]["en"]} manufactured and distributed by Rudravardhan Naturals Private Limited. {x["short"]["en"]}', b, [("shop.html", "Products", "उत्पाद"), (None, x["name"]["en"], x["name"]["hi"])],
-         ld({"@context": "https://schema.org", "@type": "Product", "name": x["name"]["en"], "description": x["overview"]["en"], "image": BASE + x["img"], "category": c[1], "brand": {"@type": "Brand", "name": "Manoj"}, "manufacturer": {"@type": "Organization", "name": CFG["name"]}}), og=f"og-{x['id']}.jpg")
+         ld({"@context": "https://schema.org", "@type": "Product", "name": html.unescape(x["name"]["en"]), "description": html.unescape(x["overview"]["en"]), "image": BASE + x["img"], "category": c[1], "brand": {"@type": "Brand", "name": "Manoj"}, "manufacturer": {"@type": "Organization", "name": CFG["name"]}}), og=f"og-{x['id']}.jpg" if (ROOT / f"assets/img/og-{x['id']}.jpg").exists() else "og.png")
 
 # ---- CART / CHECKOUT / ACCOUNT ----
 page("cart.html", "Your Cart | RNPL", "Review the products in your cart.", f'<div class="wrap page-top">{h(1, "Your Cart", "आपका कार्ट")}</div><section style="padding-top:20px"><div class="wrap" id="cart"></div></section>', [(None, "Cart", "कार्ट")], index=False)
@@ -200,6 +206,11 @@ for k, v in POSTS.items():
     page(f"blog-{k}.html", f"{v[1]} | RNPL", v[2], f'<div class="wrap page-top prose" style="max-width:1180px"><p><small>{v[0]}</small></p><h1>{v[1]}</h1><p class="lead">{v[2]}</p></div>' + sec('<div class="prose">' + "".join(f"<h2>{hd}</h2>" + "".join(f"<p>{x}</p>" for x in ps) for hd, ps in v[3]) + f'<p class="note">General culinary information only. It is not medical or nutritional advice.</p><p>{a("blog.html", "All articles", "सभी लेख")}</p></div>'), [("blog.html", "Knowledge Centre", "ज्ञान केंद्र"), (None, v[1], v[1])])
 for k, (ti, intro, parts) in POLICIES.items():
     page(f"{k}.html", f"{ti} | RNPL", intro, f'<div class="wrap page-top">{h(1, ti, POLICY_HI[k])}<p class="lead">{intro}</p></div>' + sec('<div class="prose">' + p("Draft policy, pending approval by RNPL. Items marked to be confirmed are not final.", "यह नीति का प्रारूप है और RNPL की स्वीकृति बाकी है। यह केवल अंग्रेज़ी में है।", "note") + "".join(f"<h2>{hd}</h2>{x}" for hd, x in parts) + "</div>"), [(None, ti, POLICY_HI[k])])
+
+# ---- ADMIN (catalogue editor; not linked from the site, not indexed) ----
+IMAGES = sorted("assets/img/" + f.name for f in (ROOT / "assets/img").iterdir() if f.suffix in (".webp", ".jpg", ".png") and not f.name.startswith(("og", "icon", "thumb", "logo")))
+page("admin.html", "Admin | RNPL", "RNPL catalogue admin.", '<div class="wrap page-top"><h1>Admin dashboard</h1><p class="lead">Manage products, prices and stock, then publish to the website.</p></div><section style="padding-top:12px"><div class="wrap" id="admin"></div></section>', index=False,
+     js=f'<script>window.RNPL_ADMIN={json.dumps({"cats": [{"id": c[0], "en": c[1]} for c in CATS], "images": IMAGES + ["assets/img/logo.webp"], "repo": "anunay1206/rudravardhan-website"})}</script><script src="assets/js/admin.js?v={VER}"></script>')
 
 # ---- PHOTO CREDITS ----
 CR = json.loads((ROOT / "tools/photo-credits.json").read_text(encoding="utf-8"))

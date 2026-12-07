@@ -87,6 +87,23 @@
       L("RNPL confirms availability, final price and delivery before dispatch. Online payment is in test mode, so no money is taken.", "भेजने से पहले RNPL उपलब्धता, अंतिम कीमत और डिलीवरी की पुष्टि करता है। ऑनलाइन भुगतान टेस्ट मोड में है, कोई पैसा नहीं लिया जाता।") + "</p>";
   }
 
+  /* ---- stock status and sharing ---- */
+  var AVAIL = { available: ["In stock", "स्टॉक में"], enquiry: ["Availability: confirmed on enquiry", "उपलब्धता: पूछताछ पर पुष्टि"], out: ["Out of stock", "स्टॉक में नहीं"] };
+  var isOut = function (p) { return p.status === "out"; };
+  var SHARE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>';
+  function productUrl(p) { return new URL("product-" + p.id + ".html", location.href).href; }
+  function shareBtn(p, labelled) {
+    return '<span class="share-wrap"><button class="share' + (labelled ? " labelled" : "") + '" data-share="' + p.id + '" aria-label="' + L("Share", "शेयर करें") + '" aria-expanded="false">' + SHARE + (labelled ? "<span>" + L("Share", "शेयर करें") + "</span>" : "") + "</button></span>";
+  }
+  function shareMenu(p) {
+    var u = productUrl(p), text = pl(p.name) + " – Manoj Masale";
+    return '<div class="share-menu" role="menu">' + link("https://wa.me/?text=" + encodeURIComponent(text + "\n" + u), "WhatsApp", "", true) +
+      link("https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(u), "Facebook", "", true) +
+      link("https://twitter.com/intent/tweet?text=" + encodeURIComponent(text) + "&url=" + encodeURIComponent(u), "X (Twitter)", "", true) +
+      '<button data-copy="' + esc(u) + '">' + L("Copy link", "लिंक कॉपी करें") + "</button></div>";
+  }
+  function closeShare() { $$(".share-menu").forEach(function (m) { m.remove(); }); $$("[data-share]").forEach(function (b) { b.setAttribute("aria-expanded", "false"); }); }
+
   /* ---- product cards ---- */
   function wishBtn(id, cls) {
     var on = store.get("wish", []).indexOf(id) > -1;
@@ -94,8 +111,8 @@
   }
   function cardHTML(p) {
     var s = p.sizes[0], href = "product-" + p.id + ".html";
-    return '<article class="card"><a class="card-img" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + p.img + '" alt="" loading="lazy"></a>' + wishBtn(p.id, "") + '<div class="card-body"><h3>' + link(href, esc(pl(p.name)), "") + "</h3><p>" + esc(pl(p.short)) +
-      '</p><div class="card-meta"><span>' + esc(sizeName(s.w)) + "</span><b>" + esc(priceName(s.price)) + '</b></div><div class="card-act">' + link(href, L("View details", "विवरण देखें"), "details") + '<button class="btn" data-add="' + p.id + '">' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-buy="' + p.id + '">' + L("Buy now", "अभी खरीदें") + "</button></div></div></article>";
+    return '<article class="card"><a class="card-img" href="' + href + '" tabindex="-1" aria-hidden="true"><img src="' + p.img + '" alt="" loading="lazy"></a>' + wishBtn(p.id, "") + shareBtn(p, false) + '<div class="card-body"><h3>' + link(href, esc(pl(p.name)), "") + "</h3><p>" + esc(pl(p.short)) +
+      '</p><div class="card-meta"><span>' + esc(sizeName(s.w)) + "</span><b>" + esc(priceName(s.price)) + '</b></div><div class="card-act">' + link(href, L("View details", "विवरण देखें"), "details") + (isOut(p) ? '<button class="btn" disabled>' + L("Out of stock", "स्टॉक में नहीं") + "</button>" : '<button class="btn" data-add="' + p.id + '">' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-buy="' + p.id + '">' + L("Buy now", "अभी खरीदें") + "</button>") + "</div></div></article>";
   }
   function grid(el, list) { el.innerHTML = list.map(cardHTML).join(""); }
 
@@ -127,7 +144,7 @@
     t.push("", "Please confirm availability, price and delivery.");
     return t.join("\n");
   }
-  function itemsHTML(o) { return '<ul class="items">' + o.items.map(function (i) { var k = itemId(i); return "<li>" + (k ? '<img src="assets/img/thumb-' + k + '.jpg" alt="" width="40" height="50">' : "") + "<span>" + esc(i.name) + " (" + esc(sizeName(i.w)) + ") × " + i.qty + "</span></li>"; }).join("") + "</ul>"; }
+  function itemsHTML(o) { return '<ul class="items">' + o.items.map(function (i) { var k = itemId(i), pr = k && find(k); return "<li>" + (pr ? '<img src="' + pr.img + '" alt="" width="40" height="50">' : "") + "<span>" + esc(i.name) + " (" + esc(sizeName(i.w)) + ") × " + i.qty + "</span></li>"; }).join("") + "</ul>"; }
   function when(d) { return new Date(d).toLocaleString(lang === "hi" ? "hi-IN" : "en-IN"); }
   function addr(o) { return esc([o.c.address, o.c.city, o.c.state].join(", ") + " - " + o.c.pin); }
   function detailsHTML(o) {
@@ -193,7 +210,7 @@
   }
   function itemId(i) { if (i.id) return i.id; var p = P.filter(function (x) { return x.name.en === i.name; })[0]; return p && p.id; }
   function imgData(src) {
-    return fetch(src).then(function (r) { return r.blob(); }).then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }).catch(function () { return null; });
+    return fetch(src).then(function (r) { if (!r.ok) throw 0; return r; }).then(function (r) { return r.blob(); }).then(function (b) { return new Promise(function (ok) { var f = new FileReader(); f.onload = function () { ok(f.result); }; f.readAsDataURL(b); }); }).catch(function () { return null; });
   }
   function receipt(o) {
     var rs = function (n) { return "Rs. " + Number(n).toLocaleString("en-IN"); };
@@ -272,9 +289,9 @@
     var p = find(el.dataset.id);
     if (sel.w === null) sel.w = p.sizes[0].w;
     var s = p.sizes.filter(function (x) { return x.w === sel.w; })[0];
-    el.innerHTML = '<p class="price">' + esc(priceName(s.price)) + '</p><p class="avail">' + L("Availability: confirmed on enquiry", "उपलब्धता: पूछताछ पर पुष्टि") + '</p><div class="opts"><b>' + L("Pack size", "पैक साइज़") + '</b><div class="chips">' +
+    el.innerHTML = '<p class="price">' + esc(priceName(s.price)) + '</p><p class="avail' + (isOut(p) ? " out" : "") + '">' + L(AVAIL[p.status || "enquiry"][0], AVAIL[p.status || "enquiry"][1]) + '</p><div class="opts"><b>' + L("Pack size", "पैक साइज़") + '</b><div class="chips">' +
       p.sizes.map(function (x) { return '<button class="chip" data-size="' + esc(x.w) + '" aria-pressed="' + (x.w === sel.w) + '">' + esc(sizeName(x.w)) + "</button>"; }).join("") + "</div>" + (p.otherSizes ? "<small>" + L("Ask us about other pack sizes.", "अन्य पैक साइज़ के लिए पूछें।") + "</small>" : "") +
-      '</div><div class="opts"><b>' + L("Quantity", "मात्रा") + "</b>" + qtyHTML("data-pq", sel.q) + '</div><div class="btns"><button class="btn" data-padd>' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-pbuy>' + L("Buy now", "अभी खरीदें") + "</button>" + wishBtn(p.id, "inline") + "</div><p>" +
+      '</div><div class="opts"><b>' + L("Quantity", "मात्रा") + "</b>" + qtyHTML("data-pq", sel.q) + '</div><div class="btns">' + (isOut(p) ? '<button class="btn" disabled>' + L("Out of stock", "स्टॉक में नहीं") + "</button>" : '<button class="btn" data-padd>' + L("Add to cart", "कार्ट में डालें") + '</button><button class="btn line-btn" data-pbuy>' + L("Buy now", "अभी खरीदें") + "</button>") + wishBtn(p.id, "inline") + shareBtn(p, true) + "</div><p>" +
       link(wa("I would like to know more about " + p.name.en + "\n" + new URL("product-" + p.id + ".html", location.href).href), L("Ask about this product on WhatsApp", "WhatsApp पर इस उत्पाद के बारे में पूछें"), "", true) + "</p>";
   }
 
@@ -290,13 +307,25 @@
 
   /* ---- clicks ---- */
   document.addEventListener("click", function (e) {
+    if (!e.target.closest(".share-wrap")) closeShare();
     var b = e.target.closest("button"); if (!b) return;
     var d = b.dataset, line = b.closest(".line"), p;
     if (d.lang) { lang = d.lang; store.set("lang", lang); applyLang(); }
     else if (d.open) openPanel($(d.open));
     else if ("close" in d) closeAll();
-    else if (d.add) { p = find(d.add); add(p.id, p.sizes[0].w, 1); toast(pl(p.name) + " — " + L("added to cart", "कार्ट में जोड़ा गया")); }
-    else if (d.buy) { p = find(d.buy); add(p.id, p.sizes[0].w, 1); location.href = "checkout.html"; }
+    else if (d.share) {
+      p = find(d.share);
+      if (navigator.share && matchMedia("(pointer: coarse)").matches) { navigator.share({ title: pl(p.name), text: pl(p.name) + " – Manoj Masale", url: productUrl(p) }).catch(function () {}); return; }
+      var open = b.getAttribute("aria-expanded") === "true"; closeShare();
+      if (!open) { b.insertAdjacentHTML("afterend", shareMenu(p)); b.setAttribute("aria-expanded", "true"); }
+    }
+    else if (d.copy) {
+      var done = function () { toast(L("Link copied", "लिंक कॉपी हुआ")); closeShare(); };
+      if (navigator.clipboard) navigator.clipboard.writeText(d.copy).then(done, function () { prompt(L("Copy this link", "यह लिंक कॉपी करें"), d.copy); });
+      else prompt(L("Copy this link", "यह लिंक कॉपी करें"), d.copy);
+    }
+    else if (d.add) { p = find(d.add); if (isOut(p)) return; add(p.id, p.sizes[0].w, 1); toast(pl(p.name) + " — " + L("added to cart", "कार्ट में जोड़ा गया")); }
+    else if (d.buy) { p = find(d.buy); if (isOut(p)) return; add(p.id, p.sizes[0].w, 1); location.href = "checkout.html"; }
     else if (d.wish) {
       var ws = store.get("wish", []), i = ws.indexOf(d.wish);
       if (i > -1) ws.splice(i, 1); else ws.push(d.wish);
@@ -336,7 +365,7 @@
       ["cart", "wish", "orders", "profile"].forEach(store.del); location.reload();
     }
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeAll(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { closeAll(); closeShare(); } });
 
   /* ---- forms ----
      Contact-style forms compose a message in the visitor's own WhatsApp or email app. */
