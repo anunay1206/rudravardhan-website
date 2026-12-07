@@ -343,7 +343,11 @@
     $$(".ocount").forEach(function (c) { var k = myOrders().length; c.textContent = k; c.hidden = !k; });
     if ((el = $("#payment"))) renderPayment(el);
     if ((el = $("#confirm"))) renderConfirm(el);
-    var who = me();
+    var who = me(), ub = $("#userbar");
+    if (ub) ub.innerHTML = isAdmin()
+      ? "<span>Logged in as <b>Admin</b></span>" + link("dashboard.html", "Dashboard", "") + '<button class="signout" data-signout>Log out</button>'
+      : who ? '<span class="hi">' + L("Hi, ", "नमस्ते, ") + "<b>" + esc(who.name) + "</b></span>" + link("dashboard.html", L("My account", "मेरा खाता"), "") + '<button class="signout" data-signout>' + L("Log out", "लॉग आउट") + "</button>"
+      : link("login.html", L("Log in", "लॉगिन"), "") + "<span>/</span>" + link("login.html#register-form", L("Create account", "खाता बनाएं"), "");
     $$(".acct").forEach(function (a) { a.setAttribute("aria-label", isAdmin() ? "Admin dashboard" : who ? L("My account", "मेरा खाता") : L("Log in", "लॉगिन")); a.classList.toggle("signed", !!(who || isAdmin())); });
     if (window.RNPL_DASH_RENDER) window.RNPL_DASH_RENDER();
   }
@@ -385,6 +389,7 @@
     if (!e.target.closest(".share-wrap")) closeShare();
     var b = e.target.closest("button"); if (!b) return;
     var d = b.dataset, line = b.closest(".line"), p;
+    if ("signout" in d) { logout(); return; }
     if (d.lang) { lang = d.lang; store.set("lang", lang); applyLang(); }
     else if (d.open) openPanel($(d.open));
     else if ("close" in d) closeAll();

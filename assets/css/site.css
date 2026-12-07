@@ -27,7 +27,10 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .text-btn { border: 0; background: none; color: var(--navy); text-decoration: underline; cursor: pointer; padding: 8px; }
 
 /* top strip + header */
-.strip { background: var(--green); height: 30px; }
+.strip { background: var(--green); min-height: 30px; color: #fff; font-size: .86rem; }
+.userbar { display: flex; justify-content: flex-end; align-items: center; gap: 4px 12px; min-height: 34px; padding-top: 3px; padding-bottom: 3px; }
+.userbar a, .userbar .signout { color: #fff; text-decoration: underline; text-underline-offset: 3px; background: none; border: 0; padding: 4px 0; font: inherit; cursor: pointer; white-space: nowrap; }
+.userbar .hi { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46vw; } .userbar b { font-weight: 700; }
 .langs { display: flex; order: 9; width: 100%; justify-content: flex-end; } .langs button { border: 0; background: none; color: var(--green); min-height: 40px; padding: 4px 11px; cursor: pointer; } .langs button[aria-pressed=true] { opacity: 1; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
 .header { background: #fff; }
 .head-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; padding-bottom: 10px; }
