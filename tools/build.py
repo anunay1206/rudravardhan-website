@@ -15,7 +15,7 @@ PRODUCTS = json.loads(re.search(r"window\.RNPL_PRODUCTS = (\[.*\]);", src, re.S)
 for _x in PRODUCTS:
     for _k in ("name", "short", "overview", "uses", "character"):
         if isinstance(_x.get(_k), dict): _x[_k] = {_l: html.escape(_v or "") for _l, _v in _x[_k].items()}
-VER = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("assets/css/site.css", "assets/js/site.js", "assets/js/products.js", "assets/js/admin.js"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("assets/css/site.css", "assets/js/site.js", "assets/js/products.js", "assets/js/admin.js", "assets/js/dashboard.js"))).hexdigest()[:8]
 e = html.escape
 
 def t(en, hi, tag="span", attrs=""):
@@ -76,18 +76,18 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <button class="icon menu-btn" data-open=".mnav" aria-label="Open menu">{ico("menu")}</button>
 <a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="RNPL" width="750" height="452"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-cin">CIN: {CFG["cin"]}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
 <div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
-<a class="icon acct" href="account.html" aria-label="My account">{ico("user")}</a>
+<a class="icon acct" href="dashboard.html" aria-label="My account">{ico("user")}</a>
 <a class="icon orders-link" href="orders.html" aria-label="My orders">{ico("box")}<span class="lbl">{t("Orders", "ऑर्डर")}</span><span class="count ocount" hidden>0</span></a>
 <button class="icon" data-open=".drawer" aria-label="Open cart">{ico("cart")}<span class="count" hidden>0</span></button>
 </div><div class="wrap"><nav class="nav" aria-label="Main">{nav}</nav></div>{SWOOSH}</header>
 <button class="overlay" data-close hidden aria-label="Close" tabindex="-1"></button>
-<div class="mnav notranslate" translate="no" inert><div class="panel-head">{t("Menu", "मेन्यू", "h2")}<button class="icon" data-close aria-label="Close menu">{ico("x")}</button></div>{nav}{a("orders.html", "My Orders", "मेरे ऑर्डर")}{a("account.html", "My Account", "मेरा खाता")}</div>
+<div class="mnav notranslate" translate="no" inert><div class="panel-head">{t("Menu", "मेन्यू", "h2")}<button class="icon" data-close aria-label="Close menu">{ico("x")}</button></div>{nav}{a("orders.html", "My Orders", "मेरे ऑर्डर")}{a("dashboard.html", "My Account / Log in", "मेरा खाता / लॉगिन")}</div>
 <aside class="drawer" inert aria-label="Cart"><div class="panel-head">{t("Your Cart", "आपका कार्ट", "h2")}<button class="icon" data-close aria-label="Close cart">{ico("x")}</button></div><div class="drawer-body"></div><div class="drawer-foot"></div></aside>
 <main id="main">{bc}{body}</main>
 <footer class="footer"><div class="wrap"><div class="foot">
 <div><img src="assets/img/logo.webp" alt="RNPL logo" width="750" height="452" loading="lazy"><h2>{CFG["name"]}</h2>{p("An Indian company focused on natural products and consumer goods.", "प्राकृतिक उत्पादों और उपभोक्ता वस्तुओं पर केंद्रित भारतीय कंपनी।")}<p class="tagline" style="font-size:1.25rem">Nature's Goodness, Your Wellness</p></div>
 <div>{h(2, "Explore", "देखें")}<ul>{"".join(f"<li>{a(*n)}</li>" for n in NAV)}</ul></div>
-<div>{h(2, "Product Categories", "उत्पाद श्रेणियाँ")}<ul style="margin-bottom:18px">{"".join(f"<li>{a('shop.html?cat=' + c[0], c[1], c[2])}</li>" for c in CATS)}</ul>{h(2, "Customer Support", "ग्राहक सहायता")}<ul><li>{a("orders.html", "My Orders", "मेरे ऑर्डर")}</li><li>{a("account.html", "My Account", "मेरा खाता")}</li><li>{a("cart.html", "Cart", "कार्ट")}</li>{"".join(f"<li>{a(k + '.html', v[0], POLICY_HI[k])}</li>" for k, v in POLICIES.items())}</ul></div>
+<div>{h(2, "Product Categories", "उत्पाद श्रेणियाँ")}<ul style="margin-bottom:18px">{"".join(f"<li>{a('shop.html?cat=' + c[0], c[1], c[2])}</li>" for c in CATS)}</ul>{h(2, "Customer Support", "ग्राहक सहायता")}<ul><li>{a("orders.html", "My Orders", "मेरे ऑर्डर")}</li><li>{a("dashboard.html", "My Account", "मेरा खाता")}</li><li>{a("cart.html", "Cart", "कार्ट")}</li>{"".join(f"<li>{a(k + '.html', v[0], POLICY_HI[k])}</li>" for k, v in POLICIES.items())}</ul></div>
 <div>{h(2, "Contact", "संपर्क")}<ul><li>{CFG["person"]}</li><li><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a></li><li><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></li><li><a href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li>{social}</ul><p>{"<br>".join(CFG["address"])}</p></div>
 </div><div class="legal-line"><p>© 2026 {CFG["name"]} (RNPL) · CIN: {CFG["cin"]} · {a("photo-credits.html", "Photo credits", "फोटो क्रेडिट")}</p></div></div></footer>
 <a class="wa" href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener" aria-label="WhatsApp">{WA}</a><div class="toast" role="status"></div>
@@ -175,10 +175,11 @@ page("payment.html", "Payment | RNPL", "Choose a payment method.", f'<div class=
 page("confirmation.html", "Order Confirmation | RNPL", "Your order confirmation.", f'<div class="wrap page-top">{h(1, "Order Confirmation", "ऑर्डर की पुष्टि")}</div><section style="padding-top:16px"><div class="wrap" id="confirm"></div></section>', [(None, "Order Confirmation", "ऑर्डर की पुष्टि")], index=False)
 page("orders.html", "My Orders | RNPL", "Your orders on this device.", top("My Orders", "मेरे ऑर्डर", "Orders placed on this device, with their status and receipts.", "इस डिवाइस से किए गए ऑर्डर, उनकी स्थिति और रसीद।") + sec(p("Payments are in test mode and orders are saved only on this device for now.", "भुगतान अभी टेस्ट मोड में है और ऑर्डर फिलहाल केवल इसी डिवाइस पर सेव हैं।", "note") + '<div class="orders" id="orders"></div>'), [(None, "My Orders", "मेरे ऑर्डर")], index=False)
 TRACK = [("Order Placed", "ऑर्डर भेजा गया"), ("Order Confirmed", "पुष्टि हुई"), ("Processing", "तैयारी"), ("Shipped", "भेजा गया"), ("Out for Delivery", "डिलीवरी के लिए निकला"), ("Delivered", "डिलीवर हुआ")]
-ac = top("My Account", "मेरा खाता", "Your saved address and wishlist. Orders have their own section.", "आपका सेव पता और विशलिस्ट। ऑर्डर अलग सेक्शन में हैं।") + sec(p("Everything on this page is stored only on this device. Avoid saving your address on a shared device. Sign-in across devices is planned.", "इस पेज की सारी जानकारी केवल इसी डिवाइस पर है। साझा डिवाइस पर पता सेव न करें। लॉगिन सुविधा बाद में जोड़ी जाएगी।", "note") + f'<div class="two"><div class="panel">{h(2, "Saved address", "सेव पता")}<form id="profile-form" class="form">{F_NAME}{F_PHONE}{F_EMAIL}{F_ADDR}{t("Save on this device", "इस डिवाइस पर सेव करें", "button", "class=btn type=submit")}</form></div><aside class="panel">{h(2, "My Orders", "मेरे ऑर्डर")}{p("Your orders, payment status and receipts are in the Orders section.", "आपके ऑर्डर, भुगतान स्थिति और रसीद ऑर्डर सेक्शन में हैं।")}{a("orders.html", "Open my orders", "मेरे ऑर्डर खोलें", "btn")}</aside></div>')
-ac += sec(f'{h(2, "Wishlist", "विशलिस्ट")}<div class="grid" id="wishlist"></div>', "mist")
-ac += sec(f'{t("Delete my data from this device", "इस डिवाइस से मेरा डेटा हटाएं", "button", "class=text-btn data-wipe")}')
-page("account.html", "My Account | RNPL", "Saved address and wishlist on this device.", ac, [(None, "My Account", "मेरा खाता")], index=False)
+lg = f'<div class="wrap page-top">{h(1, "Log in or create an account", "लॉगिन करें या खाता बनाएं")}{p("You can add products to your cart without an account. Log in at checkout to place your order and track it.", "बिना खाते के भी कार्ट में उत्पाद डाल सकते हैं। ऑर्डर करने और ट्रैक करने के लिए चेकआउट पर लॉगिन करें।", "lead")}<div id="auth-status"></div></div>'
+lg += sec(f'<div class="two auth"><form class="panel form" id="login-form" novalidate>{h(2, "Log in", "लॉगिन")}<label>{t("Mobile number or email", "मोबाइल नंबर या ईमेल")}<input name="id" required autocomplete="username"></label><label>{t("Password", "पासवर्ड")}<input name="password" type="password" required autocomplete="current-password"></label><p class="form-error" hidden></p><div class="btns">{t("Log in", "लॉगिन करें", "button", "class=btn type=submit")}</div></form>'
+       f'<form class="panel form" id="register-form" novalidate>{h(2, "New customer? Create an account", "नए ग्राहक? खाता बनाएं")}<label>{t("Full name *", "पूरा नाम *")}<input name="name" required autocomplete="name"></label><label>{t("Mobile number *", "मोबाइल नंबर *")}<input name="phone" required type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national"></label><label>{t("Email (optional)", "ईमेल (वैकल्पिक)")}<input name="email" type="email" autocomplete="email"></label><label>{t("Password (at least 6 characters) *", "पासवर्ड (कम से कम 6 अक्षर) *")}<input name="password" type="password" required minlength="6" autocomplete="new-password"></label><label>{t("Confirm password *", "पासवर्ड दोबारा *")}<input name="password2" type="password" required autocomplete="new-password"></label><p class="form-error" hidden></p><div class="btns">{t("Create account", "खाता बनाएं", "button", "class=btn type=submit")}</div></form></div>'
+       + p("Demo mode: accounts are saved only in this browser for now. Please do not reuse a password you use on other websites.", "डेमो मोड: खाते फिलहाल केवल इसी ब्राउज़र में सेव होते हैं। दूसरी वेबसाइटों वाला पासवर्ड न रखें।", "note"))
+page("login.html", "Log in | RNPL", "Log in or create an RNPL account.", lg, [(None, "Log in", "लॉगिन")], index=False)
 
 # ---- QUALITY / WHY / PARTNER / CONTACT ----
 Q = [("Product Selection", "उत्पाद चयन", "We aim to consider suitability, customer needs and available product information when selecting products.", "चयन में उपयोगिता, ग्राहक की ज़रूरत और उपलब्ध जानकारी देखने का उद्देश्य।"), ("Quality Checks", "गुणवत्ता जांच", "Checks appropriate to a product will be described here once RNPL has documented them.", "दर्ज होने के बाद जांच का विवरण यहाँ दिया जाएगा।"), ("Packaging and Handling", "पैकिंग और संभाल", "We aim to use packaging and handling suited to the product.", "उत्पाद के अनुसार पैकिंग और संभाल का उद्देश्य।"), ("Product Information Transparency", "जानकारी में पारदर्शिता", "We mark unconfirmed details clearly instead of guessing.", "अपुष्ट जानकारी को साफ चिह्नित किया जाता है।"), ("Storage and Handling Standards", "भंडारण", "Customers should follow the storage instructions on each pack.", "हर पैक पर दिए निर्देश मानें।"), ("Customer Feedback and Improvement", "राय और सुधार", "Tell us about a concern with the label details, and we will look into it.", "लेबल विवरण के साथ अपनी बात बताएं, हम देखेंगे।")]
@@ -209,8 +210,8 @@ for k, (ti, intro, parts) in POLICIES.items():
 
 # ---- ADMIN (catalogue editor; not linked from the site, not indexed) ----
 IMAGES = sorted("assets/img/" + f.name for f in (ROOT / "assets/img").iterdir() if f.suffix in (".webp", ".jpg", ".png") and not f.name.startswith(("og", "icon", "thumb", "logo")))
-page("admin.html", "Admin | RNPL", "RNPL catalogue admin.", '<div class="wrap page-top"><h1>Admin dashboard</h1><p class="lead">Manage products, prices and stock, then publish to the website.</p></div><section style="padding-top:12px"><div class="wrap" id="admin"></div></section>', index=False,
-     js=f'<script>window.RNPL_ADMIN={json.dumps({"cats": [{"id": c[0], "en": c[1]} for c in CATS], "images": IMAGES + ["assets/img/logo.webp"], "repo": "anunay1206/rudravardhan-website"})}</script><script src="assets/js/admin.js?v={VER}"></script>')
+page("dashboard.html", "Dashboard | RNPL", "Your RNPL dashboard.", f'<div class="wrap page-top">{h(1, "Dashboard", "डैशबोर्ड")}</div><section style="padding-top:8px"><div class="wrap" id="dash"></div></section>', [(None, "Dashboard", "डैशबोर्ड")], index=False,
+     js=f'<script>window.RNPL_ADMIN={json.dumps({"cats": [{"id": c[0], "en": c[1]} for c in CATS], "images": IMAGES + ["assets/img/logo.webp"], "repo": "anunay1206/rudravardhan-website"})}</script><script src="assets/js/admin.js?v={VER}"></script><script src="assets/js/dashboard.js?v={VER}"></script>')
 
 # ---- PHOTO CREDITS ----
 CR = json.loads((ROOT / "tools/photo-credits.json").read_text(encoding="utf-8"))
@@ -218,8 +219,8 @@ page("photo-credits.html", "Photo Credits | RNPL", "Sources and licences of phot
 
 # ---- 404, redirects, sitemap ----
 page("404.html", "Page not found | RNPL", "Page not found.", f'<div class="wrap page-top">{h(1, "Page not found", "पेज नहीं मिला")}{p("The page may have moved.", "शायद पेज बदल गया है।")}<div class="btns">{a("index.html", "Go to home", "होम पर जाएं", "btn")}</div></div><section></section>', index=False)
-for old in ("gallery.html", "product.html"):
-    (ROOT / old).write_text(f'<!doctype html><meta charset="utf-8"><title>RNPL</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=shop.html"><a href="shop.html">Products</a>\n', encoding="utf-8")
+for old, new in (("gallery.html", "shop.html"), ("product.html", "shop.html"), ("account.html", "dashboard.html"), ("admin.html", "dashboard.html")):
+    (ROOT / old).write_text(f'<!doctype html><meta charset="utf-8"><title>RNPL</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={new}"><a href="{new}">Continue</a>\n', encoding="utf-8")
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in PAGES) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
 print(len(PAGES), "indexable pages built, version", VER)

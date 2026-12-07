@@ -1,5 +1,5 @@
-/* RNPL site behaviour: language, menu, cart, wishlist, order requests, forms.
-   Everything is stored only in the visitor's own browser. */
+/* RNPL site behaviour: language, menu, cart, wishlist, accounts, orders, forms.
+   DEMO MODE: everything is stored only in the visitor's own browser. */
 (function () {
   "use strict";
   var CFG = window.RNPL_CONFIG, P = window.RNPL_PRODUCTS;
@@ -168,8 +168,9 @@
       '</g><rect x="7.6" y="10.2" width="9.8" height="4.6" rx=".6" fill="#fff" stroke="#b3261e" stroke-width=".3"/><text x="12.5" y="13.4" font-size="2" font-weight="700" text-anchor="middle" fill="#b3261e" font-family="Arial">DUMMY</text></svg>';
   }
   var pay = { method: "upi", failed: false };
+  function ownOrder(id) { var o = getOrder(id), u = me(); return o && (isAdmin() || (u && o.uid === u.id)) ? o : null; }
   function renderPayment(el) {
-    var o = getOrder(params.get("id"));
+    var o = ownOrder(params.get("id"));
     if (!o) { el.innerHTML = '<div class="panel empty"><p>' + L("Order not found.", "ऑर्डर नहीं मिला।") + "</p>" + link("orders.html", L("Go to my orders", "मेरे ऑर्डर देखें"), "btn") + "</div>"; return; }
     if (isDone(o)) { location.replace("confirmation.html?id=" + encodeURIComponent(o.id)); return; }
     var m = pay.method, body;
@@ -183,7 +184,7 @@
       '</div><aside class="panel"><h2>' + L("Order summary", "ऑर्डर सारांश") + "</h2>" + itemsHTML(o) + detailsHTML(o) + "</aside></div>";
   }
   function renderConfirm(el) {
-    var o = getOrder(params.get("id"));
+    var o = ownOrder(params.get("id"));
     if (!o || !isDone(o)) { el.innerHTML = '<div class="panel empty"><p>' + L("This order is not confirmed yet.", "यह ऑर्डर अभी पक्का नहीं है।") + "</p>" + link(o ? "payment.html?id=" + encodeURIComponent(o.id) : "orders.html", L("Continue", "आगे बढ़ें"), "btn") + "</div>"; return; }
     var paid = o.status === "paid";
     el.innerHTML = TEST() + '<div class="panel confirm"><div class="tick" aria-hidden="true">✓</div><h2>' + (paid ? L("Payment successful (test)", "भुगतान सफल (टेस्ट)") : L("Order placed: cash on delivery", "ऑर्डर हो गया: कैश ऑन डिलीवरी")) + "</h2><p>" +
@@ -192,10 +193,11 @@
       link(wa(orderText(o)), L("Send order details to RNPL on WhatsApp", "ऑर्डर विवरण WhatsApp पर RNPL को भेजें"), "", true) + "</p></div>";
   }
   var STAGES = [["Order Placed", "ऑर्डर हुआ"], ["Order Confirmed", "पुष्टि हुई"], ["Processing", "तैयारी"], ["Shipped", "भेजा गया"], ["Out for Delivery", "डिलीवरी के लिए निकला"], ["Delivered", "डिलीवर हुआ"]];
+  var STAGE_KEYS = ["placed", "confirmed", "processing", "shipped", "out", "delivered"];
   function orderHTML(o) {
-    var done = isDone(o);
-    return '<article class="panel order"><div class="order-top"><h2>' + esc(o.id) + "</h2>" + statusHTML(o) + "</div><p><small>" + when(o.date) + "</small></p>" + itemsHTML(o) +
-      '<ol class="stages">' + STAGES.map(function (s, i) { return '<li class="' + (done && i === 0 ? "on" : "") + '">' + L(s[0], s[1]) + "</li>"; }).join("") + "</ol>" +
+    var done = isDone(o), si = o.stage === "cancelled" ? -1 : Math.max(0, STAGE_KEYS.indexOf(o.stage || "placed"));
+    return '<article class="panel order"><div class="order-top"><h2>' + esc(o.id) + "</h2>" + statusHTML(o) + (o.stage === "cancelled" ? ' <span class="status bad">' + L("Cancelled", "रद्द") + "</span>" : "") + "</div><p><small>" + when(o.date) + "</small></p>" + itemsHTML(o) +
+      '<ol class="stages">' + STAGES.map(function (s, i) { return '<li class="' + (done && i <= si ? "on" : "") + '">' + L(s[0], s[1]) + "</li>"; }).join("") + "</ol>" +
       '<details><summary>' + L("Order details", "ऑर्डर विवरण") + "</summary>" + detailsHTML(o) + "</details>" + '<div class="btns">' +
       (done ? '<button class="btn" data-receipt="' + esc(o.id) + '">' + L("Download receipt", "रसीद डाउनलोड करें") + "</button>" : link("payment.html?id=" + encodeURIComponent(o.id), L("Complete payment", "भुगतान पूरा करें"), "btn")) +
       link(wa("Please share the status of my order " + o.id), L("Ask for status", "स्थिति पूछें"), "btn line-btn", true) + link(wa(orderText(o)), L("Send to RNPL", "RNPL को भेजें"), "", true) + "</div></article>";
@@ -242,6 +244,66 @@
     });
   }
 
+  /* ---- accounts (DEMO: stored in this browser only) ----
+     Passwords are never stored: only a salted SHA-256 hash is kept.
+     The admin check runs in the browser, so anyone reading this file could work it out.
+     It must not protect real data until a server handles logins. */
+  var ADMIN_ID = "admin123", ADMIN_HASH = "2a5751781596eed817e1b7db6a0d0046cca56bab6ffc809e5918c338f2881b76";
+  function sha(s) {
+    return crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)).then(function (b) {
+      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+    });
+  }
+  function users() { return store.get("users", []); }
+  function saveUser(u) { store.set("users", users().map(function (x) { return x.id === u.id ? u : x; })); }
+  function session() { var s = store.get("session", null); return s && s.exp > Date.now() ? s : null; }
+  function me() { var s = session(); return s && s.role === "customer" ? users().filter(function (u) { return u.id === s.uid; })[0] || null : null; }
+  function isAdmin() { var s = session(); return !!(s && s.role === "admin"); }
+  function startSession(role, uid) { store.set("session", { role: role, uid: uid || null, exp: Date.now() + (role === "admin" ? 8 : 24 * 30) * 3600e3 }); }
+  function logout() { store.del("session"); location.href = "index.html"; }
+  var cleanPhone = function (v) { return String(v || "").replace(/\D/g, "").replace(/^(91|0)(?=\d{10}$)/, ""); };
+  function findUser(id) {
+    var ph = cleanPhone(id), em = String(id || "").trim().toLowerCase();
+    return users().filter(function (u) { return (ph.length === 10 && u.phone === ph) || (em && u.email && u.email.toLowerCase() === em); })[0];
+  }
+  function myOrders() { var u = me(); return u ? orders().filter(function (o) { return o.uid === u.id; }) : []; }
+  var nextPage = function () { var n = params.get("next") || ""; return /^[a-z0-9-]+\.html$/.test(n) ? n : "dashboard.html"; };
+  function authError(f, msg) { var el = $(".form-error", f); el.textContent = msg; el.hidden = false; }
+  function setupAuth() {
+    var lf = $("#login-form"), rf = $("#register-form");
+    if (!lf) return;
+    var u = me();
+    if (u || isAdmin()) $("#auth-status").innerHTML = '<p class="note">' + (isAdmin() ? "Logged in as admin." : L("You are logged in as ", "आप लॉगिन हैं: ") + esc(u.name) + ".") + " " + link(nextPage(), L("Continue", "आगे बढ़ें"), "") + "</p>";
+    lf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var id = lf.elements.id.value.trim(), pw = lf.elements.password.value;
+      if (id === ADMIN_ID) {
+        sha("rnpl-admin|" + pw).then(function (h) { if (h !== ADMIN_HASH) return authError(lf, "Wrong admin ID or password."); startSession("admin"); location.href = "dashboard.html"; });
+        return;
+      }
+      var usr = findUser(id);
+      if (!usr) return authError(lf, L("No account found with that mobile number or email. Create one below.", "इस मोबाइल या ईमेल से कोई खाता नहीं मिला। नीचे नया खाता बनाएं।"));
+      sha(usr.salt + "|" + pw).then(function (h) {
+        if (h !== usr.hash) return authError(lf, L("Wrong password.", "गलत पासवर्ड।"));
+        startSession("customer", usr.id); location.href = nextPage();
+      });
+    });
+    rf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var d = formData(rf), ph = cleanPhone(d.phone);
+      if (ph.length !== 10) return authError(rf, L("Enter a valid 10-digit mobile number.", "सही 10 अंकों का मोबाइल नंबर दें।"));
+      if (d.password.length < 6) return authError(rf, L("Password must be at least 6 characters.", "पासवर्ड कम से कम 6 अक्षरों का हो।"));
+      if (d.password !== d.password2) return authError(rf, L("Passwords do not match.", "पासवर्ड मेल नहीं खाते।"));
+      if (findUser(ph) || (d.email && findUser(d.email))) return authError(rf, L("An account with this mobile number or email already exists. Log in instead.", "इस मोबाइल या ईमेल से खाता पहले से है। लॉगिन करें।"));
+      var salt = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (x) { return ("0" + x.toString(16)).slice(-2); }).join("");
+      sha(salt + "|" + d.password).then(function (h) {
+        var nu = { id: "U" + Date.now().toString(36).toUpperCase(), name: d.name, phone: ph, email: d.email.toLowerCase(), salt: salt, hash: h, created: new Date().toISOString(), address: {} };
+        var list = users(); list.push(nu); store.set("users", list);
+        startSession("customer", nu.id); location.href = nextPage();
+      });
+    });
+  }
+
   /* ---- render everything that depends on state ---- */
   var params = new URLSearchParams(location.search), cat = params.get("cat") || "all", sel = { w: null, q: 1 };
   function render() {
@@ -265,12 +327,16 @@
       if (ws.length) grid(el, ws); else el.innerHTML = "<p>" + L("No saved products yet. Tap the heart on a product to keep it here.", "अभी कोई उत्पाद सेव नहीं है। उत्पाद पर दिल का निशान दबाएं।") + "</p>";
     }
     if ((el = $("#orders"))) {
-      var os = orders();
-      el.innerHTML = os.length ? os.slice().reverse().map(orderHTML).join("") : '<div class="panel empty"><p>' + L("You have no orders yet.", "अभी कोई ऑर्डर नहीं है।") + "</p>" + link("shop.html", L("Browse products", "उत्पाद देखें"), "btn") + "</div>";
+      var os = myOrders();
+      if (!me()) el.innerHTML = '<div class="panel empty"><p>' + L("Log in to see your orders.", "अपने ऑर्डर देखने के लिए लॉगिन करें।") + "</p>" + link("login.html?next=orders.html", L("Log in", "लॉगिन करें"), "btn") + "</div>";
+      else el.innerHTML = os.length ? os.slice().reverse().map(orderHTML).join("") : '<div class="panel empty"><p>' + L("You have no orders yet.", "अभी कोई ऑर्डर नहीं है।") + "</p>" + link("shop.html", L("Browse products", "उत्पाद देखें"), "btn") + "</div>";
     }
-    $$(".ocount").forEach(function (c) { var k = orders().length; c.textContent = k; c.hidden = !k; });
+    $$(".ocount").forEach(function (c) { var k = myOrders().length; c.textContent = k; c.hidden = !k; });
     if ((el = $("#payment"))) renderPayment(el);
     if ((el = $("#confirm"))) renderConfirm(el);
+    var who = me();
+    $$(".acct").forEach(function (a) { a.setAttribute("aria-label", isAdmin() ? "Admin dashboard" : who ? L("My account", "मेरा खाता") : L("Log in", "लॉगिन")); a.classList.toggle("signed", !!(who || isAdmin())); });
+    if (window.RNPL_DASH_RENDER) window.RNPL_DASH_RENDER();
   }
   function renderShop(el) {
     var q = $("#q").value.trim().toLowerCase(), so = $("#sort").value, none = $("#none");
@@ -345,7 +411,7 @@
     }
     else if (d.method) { pay.method = d.method; pay.failed = false; render(); }
     else if (d.pay) {
-      var o = getOrder(params.get("id"));
+      var o = ownOrder(params.get("id"));
       if (!o) return;
       o.method = pay.method;
       if (d.pay === "reject") { o.status = "failed"; saveOrder(o); pay.failed = true; render(); toast(L("Payment failed (test)", "भुगतान असफल (टेस्ट)")); return; }
@@ -356,7 +422,7 @@
     }
     else if (d.receipt) {
       b.disabled = true;
-      receipt(getOrder(d.receipt)).then(function () {
+      receipt(ownOrder(d.receipt)).then(function () {
         toast(L("Receipt downloaded", "रसीद डाउनलोड हुई"));
         if (d.then) setTimeout(function () { location.href = d.then; }, 1500);
       }, function () { toast(L("Could not create the receipt. Check your connection and try again.", "रसीद नहीं बन सकी। इंटरनेट जांचकर फिर कोशिश करें।")); }).then(function () { b.disabled = false; });
@@ -380,21 +446,27 @@
     });
   });
   var formData = function (f) { var d = {}; new FormData(f).forEach(function (v, k) { d[k] = String(v).trim(); }); return d; };
-  var prof = $("#profile-form"), ck = $("#checkout-form");
-  [prof, ck].forEach(function (f) {
-    if (!f) return;
-    var d = store.get("profile", {});
-    Object.keys(d).forEach(function (k) { if (f.elements[k]) f.elements[k].value = d[k]; });
-  });
-  if (prof) prof.addEventListener("submit", function (e) { e.preventDefault(); store.set("profile", formData(prof)); toast(L("Saved on this device", "इस डिवाइस पर सेव हुआ")); });
+  var ck = $("#checkout-form");
+  if (ck && !me()) { location.replace("login.html?next=checkout.html"); return; }
+  if (ck) {
+    var cu = me(), pre = { name: cu.name, phone: cu.phone, email: cu.email };
+    Object.keys(cu.address || {}).forEach(function (k) { pre[k] = cu.address[k]; });
+    Object.keys(pre).forEach(function (k) { if (ck.elements[k] && pre[k]) ck.elements[k].value = pre[k]; });
+  }
   if (ck) ck.addEventListener("submit", function (e) {
     e.preventDefault();
-    var ls = lines(), os = orders();
-    var o = { id: "RNPL-" + Date.now().toString(36).toUpperCase(), date: new Date().toISOString(), status: "awaiting", c: formData(ck), total: total(ls), items: ls.map(function (l) { return { id: l.id, name: l.p.name.en, w: l.w, qty: l.qty, price: l.price }; }) };
+    var ls = lines(), os = orders(), cu = me(), c = formData(ck);
+    if (!cu) { location.href = "login.html?next=checkout.html"; return; }
+    var o = { id: "RNPL-" + Date.now().toString(36).toUpperCase(), uid: cu.id, date: new Date().toISOString(), status: "awaiting", c: c, total: total(ls), items: ls.map(function (l) { return { id: l.id, name: l.p.name.en, w: l.w, qty: l.qty, price: l.price }; }) };
     os.push(o); store.set("orders", os);
+    cu.address = { address: c.address, city: c.city, state: c.state, pin: c.pin }; saveUser(cu);
     location.href = "payment.html?id=" + encodeURIComponent(o.id);
   });
   if ($("#q")) { $("#q").value = params.get("q") || ""; $("#q").addEventListener("input", render); $("#sort").addEventListener("change", render); }
   window.addEventListener("storage", render);
+  setupAuth();
+  window.RNPL = { P: P, store: store, esc: esc, L: L, money: money, toast: toast, grid: grid, orders: orders, myOrders: myOrders, getOrder: getOrder, saveOrder: saveOrder, orderHTML: orderHTML,
+    statusHTML: statusHTML, isDone: isDone, METHOD: METHOD, users: users, saveUser: saveUser, me: me, isAdmin: isAdmin, logout: logout, sha: sha,
+    wishlist: function () { return P.filter(function (p) { return store.get("wish", []).indexOf(p.id) > -1; }); } };
   applyLang();
 })();

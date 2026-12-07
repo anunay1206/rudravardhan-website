@@ -1,11 +1,9 @@
-/* RNPL admin: edit the product list in the browser, then download products.js and
-   upload it to GitHub. This page cannot change the live site by itself, so it needs
-   no password: publishing still requires the GitHub account. Orders shown here are
-   only the ones saved in this browser (there is no server yet). */
-(function () {
+/* RNPL product manager, shown in the admin dashboard. It edits a draft of the product list in the
+   browser; publishing means downloading products.js and uploading it to GitHub, so it cannot change
+   the live site on its own. */
+window.RNPL_MOUNT_PRODUCTS = function (root) {
   "use strict";
   var A = window.RNPL_ADMIN, LIVE = window.RNPL_PRODUCTS, KEY = "rnpl_admin_draft";
-  var root = document.getElementById("admin");
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var clone = function (x) { return JSON.parse(JSON.stringify(x)); };
   var load = function () { try { var d = JSON.parse(localStorage.getItem(KEY)); if (Array.isArray(d)) return d; } catch (e) {} return clone(LIVE); };
@@ -28,7 +26,7 @@
   function render() {
     var c = changes(), n = count(c);
     root.innerHTML = '<p class="note">This dashboard edits a draft saved in this browser. Nothing changes on the website until you publish. ' + (n ? "<b>" + n + " unpublished change" + (n > 1 ? "s" : "") + ".</b>" : "No unpublished changes.") + "</p>" +
-      '<div class="admin-tabs" role="tablist">' + [["products", "Products (" + list.length + ")"], ["orders", "Orders on this device"], ["publish", "Publish" + (n ? " (" + n + ")" : "")]].map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>" +
+      '<div class="admin-tabs" role="tablist">' + [["products", "Catalogue (" + list.length + ")"], ["publish", "Publish" + (n ? " (" + n + ")" : "")]].map(function (t) { return '<button role="tab" data-tab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>" +
       '<div class="admin-body">' + (editing !== null ? form() : tab === "products" ? products() : tab === "orders" ? orders() : publish(c)) + "</div>";
   }
   function products() {
@@ -119,4 +117,4 @@
     editing = null; save(); render(); window.scrollTo(0, 0);
   });
   render();
-})();
+};
