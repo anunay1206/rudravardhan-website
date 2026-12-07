@@ -75,7 +75,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <header class="header notranslate" translate="no"><div class="wrap head-row">
 <button class="icon menu-btn" data-open=".mnav" aria-label="Open menu">{ico("menu")}</button>
 <a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="RNPL" width="750" height="452"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-cin">CIN: {CFG["cin"]}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
-<div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
+<span class="row-break" aria-hidden="true"></span><div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
 <a class="acct" href="login.html"><span class="acct-long">Log in / Create account</span><span class="acct-short">Log in</span></a><button class="acct-out" data-signout hidden>Log out</button>
 <a class="icon orders-link" href="orders.html" aria-label="My orders">{ico("box")}<span class="lbl">{t("Orders", "ऑर्डर")}</span><span class="count ocount" hidden>0</span></a>
 <button class="icon" data-open=".drawer" aria-label="Open cart">{ico("cart")}<span class="count" hidden>0</span></button>

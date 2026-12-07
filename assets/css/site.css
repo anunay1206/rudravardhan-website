@@ -178,7 +178,16 @@ fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 12px
 /* header account controls: text only; on phones they live in the green top bar */
 .acct-out { min-height: 38px; padding: 0 12px; border: 2px solid var(--green); border-radius: 20px; background: #fff; color: var(--green); font-weight: 700; font-size: .9rem; cursor: pointer; flex: none; margin-right: 6px; white-space: nowrap; } .acct-out:hover { background: var(--tint); }
 .acct-out[hidden] { display: none; }
-@media (max-width: 1279px) { .acct, .acct-out { display: none !important; } }
 @media (min-width: 1100px) { .acct-long { display: none; } .acct-short { display: inline; } }
 @media (min-width: 1280px) { .acct-long { display: inline; } .acct-short { display: none; } }
-@media (min-width: 1280px) { .strip .userbar { display: none; } .strip { min-height: 30px; } }
+/* account controls always in the white header, on the right; never in the green bar */
+.strip .userbar { display: none; } .strip { min-height: 30px; }
+.row-break { display: none; }
+@media (max-width: 1279px) {
+  .head-row { flex-wrap: wrap; }
+  .row-break { display: block; order: 9; flex-basis: 100%; height: 0; }
+  .langs { order: 10; width: auto; margin-left: auto; }
+  .acct { order: 11; } .acct-out { order: 12; margin-right: 0; }
+  .acct, .acct-out { min-height: 34px; padding: 0 12px; font-size: .86rem; }
+}
+@media (max-width: 370px) { .acct, .acct-out { padding: 0 8px; font-size: .78rem; min-height: 32px; } .langs button { padding: 4px 7px; } }
