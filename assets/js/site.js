@@ -57,6 +57,14 @@
     }).filter(Boolean);
   }
   function saveCart(c) { store.set("cart", c); render(); }
+  // Floating cart: shown once the header cart is scrolled out of view and the cart has items.
+  var headerGone = false, NO_FLOAT = /(cart|checkout|payment|confirmation)\.html$/.test(location.pathname);
+  function floatCart() {
+    var f = $(".float-cart"); if (!f) return;
+    f.hidden = NO_FLOAT || !headerGone || !store.get("cart", []).length;
+  }
+  function bump() { $$(".float-cart, [data-open='.drawer']").forEach(function (b) { b.classList.toggle("bump", false); void b.offsetWidth; b.classList.toggle("bump", true); }); }
+  if ("IntersectionObserver" in window && $(".header")) new IntersectionObserver(function (en) { headerGone = !en[0].isIntersecting; floatCart(); }).observe($(".header"));
   function setQty(id, w, q) {
     var c = store.get("cart", []).filter(function (x) { return q > 0 || x.id !== id || x.w !== w; });
     c.forEach(function (x) { if (x.id === id && x.w === w) x.qty = Math.min(99, q); });
@@ -65,7 +73,7 @@
   function add(id, w, q) {
     var c = store.get("cart", []), it = c.filter(function (x) { return x.id === id && x.w === w; })[0];
     if (it) it.qty = Math.min(99, it.qty + q); else c.push({ id: id, w: w, qty: q });
-    saveCart(c);
+    saveCart(c); bump();
   }
   // A total is shown only when every item has an approved price.
   function total(ls) { return ls.length && ls.every(function (l) { return l.price != null; }) ? ls.reduce(function (s, l) { return s + l.price * l.qty; }, 0) : null; }
@@ -309,6 +317,7 @@
   function render() {
     var ls = lines(), n = ls.reduce(function (s, l) { return s + l.qty; }, 0), el;
     $$(".count").forEach(function (c) { c.textContent = n; c.hidden = !n; });
+    floatCart();
     $(".drawer-body").innerHTML = ls.length ? ls.map(lineHTML).join("") : emptyCart();
     $(".drawer-foot").innerHTML = ls.length ? link("checkout.html", L("Checkout", "चेकआउट"), "btn") + link("cart.html", L("View cart", "कार्ट देखें"), "btn line-btn") : "";
     if ((el = $("#featured"))) grid(el, P.slice(0, 4));

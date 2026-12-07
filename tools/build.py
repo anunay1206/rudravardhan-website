@@ -90,6 +90,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <div>{h(2, "Product Categories", "उत्पाद श्रेणियाँ")}<ul style="margin-bottom:18px">{"".join(f"<li>{a('shop.html?cat=' + c[0], c[1], c[2])}</li>" for c in CATS)}</ul>{h(2, "Customer Support", "ग्राहक सहायता")}<ul><li>{a("orders.html", "My Orders", "मेरे ऑर्डर")}</li><li>{a("dashboard.html", "My Account", "मेरा खाता")}</li><li>{a("cart.html", "Cart", "कार्ट")}</li>{"".join(f"<li>{a(k + '.html', v[0], POLICY_HI[k])}</li>" for k, v in POLICIES.items())}</ul></div>
 <div>{h(2, "Contact", "संपर्क")}<ul><li>{CFG["person"]}</li><li><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a></li><li><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></li><li><a href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li>{social}</ul><p>{"<br>".join(CFG["address"])}</p></div>
 </div><div class="legal-line"><p>© 2026 {CFG["name"]} (RNPL) · CIN: {CFG["cin"]} · {a("photo-credits.html", "Photo credits", "फोटो क्रेडिट")}</p></div></div></footer>
+<button class="float-cart" data-open=".drawer" aria-label="Open cart" hidden>{ico("cart")}<span class="count" hidden>0</span></button>
 <a class="wa" href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener" aria-label="WhatsApp">{WA}</a><div class="toast" role="status"></div>
 <script>window.RNPL_CONFIG={json.dumps({k: CFG[k] for k in ("whatsapp", "email", "phone", "cin", "address")}, ensure_ascii=False)}</script>
 <script src="assets/js/products.js?v={VER}"></script><script src="assets/js/site.js?v={VER}"></script>{js}
