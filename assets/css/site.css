@@ -158,7 +158,7 @@ fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 12px
 /* dashboard */
 .tiles { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 22px; } .tile { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; background: #fff; } .tile b { display: block; font: 700 1.8rem/1.1 var(--head); color: var(--green); } .tile span { color: var(--soft); font-size: .92rem; }
 .logout { margin-left: auto; } .admin-table td, .admin-table th { padding-right: 14px; font-size: .94rem; } .admin-table select { min-height: 40px; padding: 4px 8px; border: 1px solid #a9b8a0; border-radius: 8px; background: #fff; }
-.auth .panel { align-self: start; } .acct.signed::after { content: ""; position: absolute; right: 7px; top: 8px; width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); border: 2px solid #fff; }
+.auth .panel { align-self: start; }
 @media (min-width: 700px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
 /* floating cart */
 .float-cart { position: fixed; right: 13px; bottom: 80px; z-index: 41; width: 56px; height: 56px; border-radius: 50%; border: 0; background: var(--green); color: #fff; display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); animation: pop .25s ease-out; }
@@ -169,3 +169,16 @@ fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 12px
 @keyframes pop { from { transform: scale(.4); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes bump { 0% { transform: scale(1); } 35% { transform: scale(1.22); } 70% { transform: scale(.94); } 100% { transform: scale(1); } }
 @media (min-width: 960px) { .float-cart { right: 11px; bottom: 82px; width: 60px; height: 60px; } }
+/* text login button in the header */
+.acct { display: inline-flex; align-items: center; min-height: 38px; padding: 0 12px; border: 2px solid var(--green); border-radius: 20px; color: var(--green); font-weight: 700; font-size: .9rem; text-decoration: none; white-space: nowrap; flex: none; margin-right: 4px; }
+.acct:hover { background: var(--tint); } .acct.signed { background: var(--green); color: #fff; } .acct.signed:hover { background: #0a3919; }
+.acct-name { max-width: 9ch; overflow: hidden; text-overflow: ellipsis; } .acct-long { display: none; }
+@media (max-width: 370px) { .acct { padding: 0 8px; font-size: .8rem; min-height: 34px; } .acct-name { max-width: 6ch; } }
+@media (min-width: 1100px) { .acct-long { display: inline; } .acct-short { display: none; } .acct-name { max-width: 14ch; } }
+/* header account controls: text only; on phones they live in the green top bar */
+.acct-out { min-height: 38px; padding: 0 12px; border: 2px solid var(--green); border-radius: 20px; background: #fff; color: var(--green); font-weight: 700; font-size: .9rem; cursor: pointer; flex: none; margin-right: 6px; white-space: nowrap; } .acct-out:hover { background: var(--tint); }
+.acct-out[hidden] { display: none; }
+@media (max-width: 1279px) { .acct, .acct-out { display: none !important; } }
+@media (min-width: 1100px) { .acct-long { display: none; } .acct-short { display: inline; } }
+@media (min-width: 1280px) { .acct-long { display: inline; } .acct-short { display: none; } }
+@media (min-width: 1280px) { .strip .userbar { display: none; } .strip { min-height: 30px; } }

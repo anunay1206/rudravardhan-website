@@ -348,7 +348,14 @@
       ? "<span>Logged in as <b>Admin</b></span>" + link("dashboard.html", "Dashboard", "") + '<button class="signout" data-signout>Log out</button>'
       : who ? '<span class="hi">' + L("Hi, ", "नमस्ते, ") + "<b>" + esc(who.name) + "</b></span>" + link("dashboard.html", L("My account", "मेरा खाता"), "") + '<button class="signout" data-signout>' + L("Log out", "लॉग आउट") + "</button>"
       : link("login.html", L("Log in", "लॉगिन"), "") + "<span>/</span>" + link("login.html#register-form", L("Create account", "खाता बनाएं"), "");
-    $$(".acct").forEach(function (a) { a.setAttribute("aria-label", isAdmin() ? "Admin dashboard" : who ? L("My account", "मेरा खाता") : L("Log in", "लॉगिन")); a.classList.toggle("signed", !!(who || isAdmin())); });
+    $$(".acct").forEach(function (a) {
+      var signed = !!(who || isAdmin()), first = who ? esc(who.name.split(" ")[0]) : "Admin";
+      a.href = signed ? "dashboard.html" : "login.html";
+      a.classList.toggle("signed", signed);
+      a.setAttribute("aria-label", isAdmin() ? "Admin dashboard" : who ? L("My account", "मेरा खाता") : L("Log in or create an account", "लॉगिन करें या खाता बनाएं"));
+      var out = a.nextElementSibling; if (out && out.classList.contains("acct-out")) { out.hidden = !signed; out.textContent = L("Log out", "लॉग आउट"); }
+      a.innerHTML = signed ? '<span class="acct-name">' + first + "</span>" : '<span class="acct-long">' + L("Log in / Create account", "लॉगिन / खाता बनाएं") + '</span><span class="acct-short">' + L("Log in", "लॉगिन") + "</span>";
+    });
     if (window.RNPL_DASH_RENDER) window.RNPL_DASH_RENDER();
   }
   function renderShop(el) {

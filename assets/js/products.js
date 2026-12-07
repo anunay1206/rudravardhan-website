@@ -34,7 +34,19 @@ window.RNPL_PRODUCTS = [
     "sizes": [
       {
         "w": "10 g",
-        "price": null
+        "price": 60
+      },
+      {
+        "w": "20 g",
+        "price": 115
+      },
+      {
+        "w": "50 g",
+        "price": 250
+      },
+      {
+        "w": "100 g",
+        "price": 470
       }
     ],
     "otherSizes": true

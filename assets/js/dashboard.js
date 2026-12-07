@@ -9,7 +9,7 @@
   var esc = R.esc, L = R.L, tab = "overview";
   var STAGE_KEYS = ["placed", "confirmed", "processing", "shipped", "out", "delivered", "cancelled"];
   var STAGE_EN = ["Order Placed", "Order Confirmed", "Processing", "Shipped", "Out for Delivery", "Delivered", "Cancelled"];
-  var tabs = function (list) { return '<div class="admin-tabs" role="tablist">' + list.map(function (t) { return '<button role="tab" data-dtab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + '<button class="logout" data-logout>' + L("Log out", "लॉग आउट") + "</button></div>"; };
+  var tabs = function (list) { return '<div class="admin-tabs" role="tablist">' + list.map(function (t) { return '<button role="tab" data-dtab="' + t[0] + '" aria-selected="' + (tab === t[0]) + '">' + t[1] + "</button>"; }).join("") + "</div>"; };
   var tile = function (n, label) { return '<div class="tile"><b>' + n + "</b><span>" + label + "</span></div>"; };
   var inProgress = function (o) { return R.isDone(o) && o.stage !== "delivered" && o.stage !== "cancelled"; };
 
