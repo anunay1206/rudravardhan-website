@@ -569,6 +569,10 @@
     e.preventDefault(); store.set("pin", f.elements.pin.value.replace(/\D/g, "")); render();
   });
   $$("form[data-msg]").forEach(function (f) {
+    /* Fields marked data-mailreq are required only when the visitor chooses email. */
+    $$("button[type=submit]", f).forEach(function (b) {
+      b.addEventListener("click", function () { $$("[data-mailreq]", f).forEach(function (i) { i.required = b.value === "mail"; }); });
+    });
     f.addEventListener("submit", function (e) {
       e.preventDefault();
       var t = [f.dataset.msg, ""];
