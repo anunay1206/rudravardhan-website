@@ -5,17 +5,32 @@ from content import FAQ, POSTS, POLICIES, TBC
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BASE = "https://anunay1206.github.io/rudravardhan-website/"
-CFG = dict(name="Rudravardhan Naturals Private Limited", person="Manoj Sharma", phone="+91 94253 92766", tel="+919425392766",
-           whatsapp="919425392766", email="companyrnpl@gmail.com", cin="U56290MP2023PTC068617",
-           address=["G-69, Varun Nagar, Rajharsh Colony", "Kolar Road, Bhopal, Madhya Pradesh 462042"],
+SET = json.loads(re.search(r"window\.RNPL_SETTINGS = (\{.*\});", (ROOT / "assets/js/settings.js").read_text(encoding="utf-8"), re.S).group(1))
+CFG = dict(name="Rudravardhan Naturals Private Limited", person=SET["person"], phone=SET["phone"], tel="+" + re.sub(r"\D", "", SET["whatsapp"]),
+           whatsapp=SET["whatsapp"], email=SET["email"], cin="U56290MP2023PTC068617", address=SET["address"],
            social={})  # e.g. {"Instagram": "https://..."} – official accounts only
 src = (ROOT / "assets/js/products.js").read_text(encoding="utf-8")
 PRODUCTS = json.loads(re.search(r"window\.RNPL_PRODUCTS = (\[.*\]);", src, re.S).group(1))
+# Photos uploaded in the admin dashboard arrive inside products.js; save them as image files.
+_saved = False
+for _x in PRODUCTS:
+    for _k, _sfx in (("img", ""), ("photo", "-2")):
+        _v = _x.get(_k) or ""
+        _m = re.match(r"data:image/(jpeg|png|webp);base64,(.+)$", _v, re.S)
+        if _m:
+            import base64
+            _ext = {"jpeg": "jpg"}.get(_m.group(1), _m.group(1))
+            _name = f"assets/img/upload-{re.sub(r'[^a-z0-9-]', '', _x['id'])}{_sfx}.{_ext}"
+            (ROOT / _name).write_bytes(base64.b64decode(_m.group(2)))
+            _x[_k] = _name; _saved = True
+if _saved:
+    (ROOT / "assets/js/products.js").write_text(src[:src.index("window.RNPL_PRODUCTS")] + "window.RNPL_PRODUCTS = " + json.dumps(PRODUCTS, ensure_ascii=False, indent=2) + ";\n", encoding="utf-8", newline="\n")
+    src = (ROOT / "assets/js/products.js").read_text(encoding="utf-8")
 # Product text goes into HTML, so escape it (it can come from the admin page).
 for _x in PRODUCTS:
     for _k in ("name", "short", "overview", "uses", "character"):
         if isinstance(_x.get(_k), dict): _x[_k] = {_l: html.escape(_v or "") for _l, _v in _x[_k].items()}
-VER = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("assets/css/site.css", "assets/js/site.js", "assets/js/products.js", "assets/js/admin.js", "assets/js/dashboard.js"))).hexdigest()[:8]
+VER = hashlib.sha1(b"".join((ROOT / f).read_bytes() for f in ("assets/css/site.css", "assets/js/site.js", "assets/js/products.js", "assets/js/settings.js", "assets/js/admin.js", "assets/js/dashboard.js"))).hexdigest()[:8]
 e = html.escape
 
 def t(en, hi, tag="span", attrs=""):
@@ -71,7 +86,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 </head>
 <body>
 {t("Skip to content", "सीधे सामग्री पर जाएं", "a", 'class="skip" href="#main"')}
-<div class="strip notranslate" translate="no"><div class="wrap userbar" id="userbar" aria-live="polite"></div></div>
+<div class="strip notranslate" translate="no"><div class="wrap announce" data-set="announce" data-hi="{e(SET["announcement"]["hi"] or SET["announcement"]["en"])}"{"" if SET["announcement"]["en"] else " hidden"}>{e(SET["announcement"]["en"])}</div><div class="wrap userbar" id="userbar" aria-live="polite"></div></div>
 <header class="header notranslate" translate="no"><div class="wrap head-row">
 <button class="icon menu-btn" data-open=".mnav" aria-label="Open menu">{ico("menu")}</button>
 <a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="RNPL" width="750" height="452"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-cin">CIN: {CFG["cin"]}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
@@ -88,12 +103,12 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <div><img src="assets/img/logo.webp" alt="RNPL logo" width="750" height="452" loading="lazy"><h2>{CFG["name"]}</h2>{p("An Indian company focused on natural products and consumer goods.", "प्राकृतिक उत्पादों और उपभोक्ता वस्तुओं पर केंद्रित भारतीय कंपनी।")}<p class="tagline" style="font-size:1.25rem">Nature's Goodness, Your Wellness</p></div>
 <div>{h(2, "Explore", "देखें")}<ul>{"".join(f"<li>{a(*n)}</li>" for n in NAV)}</ul></div>
 <div>{h(2, "Product Categories", "उत्पाद श्रेणियाँ")}<ul style="margin-bottom:18px">{"".join(f"<li>{a('shop.html?cat=' + c[0], c[1], c[2])}</li>" for c in CATS)}</ul>{h(2, "Customer Support", "ग्राहक सहायता")}<ul><li>{a("orders.html", "My Orders", "मेरे ऑर्डर")}</li><li>{a("dashboard.html", "My Account", "मेरा खाता")}</li><li>{a("cart.html", "Cart", "कार्ट")}</li>{"".join(f"<li>{a(k + '.html', v[0], POLICY_HI[k])}</li>" for k, v in POLICIES.items())}</ul></div>
-<div>{h(2, "Contact", "संपर्क")}<ul><li>{CFG["person"]}</li><li><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a></li><li><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></li><li><a href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li>{social}</ul><p>{"<br>".join(CFG["address"])}</p></div>
+<div>{h(2, "Contact", "संपर्क")}<ul><li data-set="person">{CFG["person"]}</li><li><a href="tel:{CFG["tel"]}" data-set="phone">{CFG["phone"]}</a></li><li><a href="mailto:{CFG["email"]}" data-set="email">{CFG["email"]}</a></li><li><a href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></li>{social}</ul><p data-set="address">{"<br>".join(CFG["address"])}</p></div>
 </div><div class="legal-line"><p>© 2026 {CFG["name"]} (RNPL) · CIN: {CFG["cin"]} · {a("photo-credits.html", "Photo credits", "फोटो क्रेडिट")}</p></div></div></footer>
 <button class="float-cart" data-open=".drawer" aria-label="Open cart" hidden>{ico("cart")}<span class="count" hidden>0</span></button>
 <a class="wa" href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener" aria-label="WhatsApp">{WA}</a><div class="toast" role="status"></div>
-<script>window.RNPL_CONFIG={json.dumps({k: CFG[k] for k in ("whatsapp", "email", "phone", "cin", "address")}, ensure_ascii=False)}</script>
-<script src="assets/js/products.js?v={VER}"></script><script src="assets/js/site.js?v={VER}"></script>{js}
+<script>window.RNPL_CONFIG={json.dumps(dict({k: CFG[k] for k in ("whatsapp", "email", "phone", "cin", "address", "person", "name")}, pages=[x["id"] for x in PRODUCTS], cats=[{"id": c[0], "en": c[1], "hi": c[2]} for c in CATS]), ensure_ascii=False)}</script>
+<script src="assets/js/settings.js?v={VER}"></script><script src="assets/js/products.js?v={VER}"></script><script src="assets/js/site.js?v={VER}"></script>{js}
 </body></html>
 ''', encoding="utf-8", newline="\n")
 
@@ -123,8 +138,8 @@ cats = "".join((f'<a class="cat" href="shop.html?cat={c}"><img src="assets/img/p
 WHY = [("Quality-Oriented Approach", "गुणवत्ता पर ध्यान", "Quality is a consideration from product selection through to packaging and delivery.", "उत्पाद चुनने से लेकर पैकिंग और डिलीवरी तक गुणवत्ता का ध्यान।"), ("Customer-Centric Business", "ग्राहक पहले", "We aim to make it easy to ask, order and get help.", "पूछना, ऑर्डर करना और सहायता पाना आसान बनाना हमारा उद्देश्य है।"),
        ("Product Transparency", "उत्पाद में पारदर्शिता", "We prefer to say what is confirmed and leave out what is not.", "हम वही बताते हैं जिसकी पुष्टि हो।"), ("Responsible Business Practices", "ज़िम्मेदार व्यापार", "We seek fair, long-term relationships with customers, suppliers and partners.", "ग्राहकों, आपूर्तिकर्ताओं और साझेदारों के साथ लंबे संबंध।"),
        ("Consistent Service", "एक जैसी सेवा", "We work towards a dependable experience with every enquiry.", "हर पूछताछ पर भरोसेमंद अनुभव देने का प्रयास।"), ("Continuous Improvement", "निरंतर सुधार", "Customer feedback helps us decide what to do better.", "ग्राहकों की राय से हम बेहतर होते हैं।")]
-home = f'''<div class="hero"><div class="wrap"><div><p class="legal">RNPL · Rudravardhan Naturals Private Limited</p>{h(1, "Bringing Nature Closer to Everyday Living", "प्रकृति को रोज़मर्रा के जीवन के करीब लाना")}
-{p("At Rudravardhan Naturals Private Limited, we aim to make natural and quality-focused products accessible to consumers through a commitment to responsible business practices, product transparency and customer satisfaction.", "ज़िम्मेदार व्यापार, पारदर्शिता और ग्राहक संतुष्टि के साथ हम प्राकृतिक और गुणवत्ता-केंद्रित उत्पाद लोगों तक पहुँचाना चाहते हैं।", "lead")}
+home = f'''<div class="hero"><div class="wrap"><div><p class="legal">RNPL · Rudravardhan Naturals Private Limited</p>{t(e(SET["hero"]["title"]["en"]), SET["hero"]["title"]["hi"], "h1", 'data-set="hero-title"')}
+{t(e(SET["hero"]["text"]["en"]), SET["hero"]["text"]["hi"], "p", 'class="lead" data-set="hero-text"')}
 <div class="btns">{a("shop.html", "Shop Our Products", "उत्पाद देखें", "btn")}{a("about.html", "Explore Our Company", "कंपनी को जानें", "btn line-btn")}{a("contact.html", "Contact Us", "संपर्क करें")}</div>{t("Manoj Masale – Shuddhta Ki Pehchaan", "मनोज मसाले – शुद्धता की पहचान", "p", 'class="tagline"')}</div>
 <div class="hero-art">{"".join(f'<img src="{x["img"]}" alt="{e(x["name"]["en"])} concept pack" width="800" height="1000">' for x in PRODUCTS[:4])}</div></div></div>
 <div class="photo-band"><img src="assets/img/photo-spices.jpg" alt="Sacks of colourful spices at an Indian market" width="1600" height="900"></div>'''
@@ -196,7 +211,7 @@ pt += sec(f'<div class="split"><div>{h(2, "Business Opportunities", "व्य�
 page("partner.html", "Distributor and Wholesale Enquiries | RNPL", "Send a distribution, wholesale, retail or bulk purchase enquiry to RNPL.", pt, [(None, "Business Partner", "बिज़नेस पार्टनर")])
 CT = [("Product question", "उत्पाद संबंधी"), ("Online order", "ऑनलाइन ऑर्डर"), ("Business partnership", "व्यापार साझेदारी"), ("Feedback", "राय"), ("General enquiry", "सामान्य पूछताछ")]
 co = top("Get in Touch With RNPL", "RNPL से संपर्क करें", "We would be happy to hear from you. Whether you have questions about our products, online orders, business partnerships or general enquiries, our team is available to assist you.", "उत्पाद, ऑर्डर, साझेदारी या किसी भी सवाल के लिए हमसे बात करें।")
-co += sec(f'<div class="split"><dl class="info"><dt>{t("Company", "कंपनी")}</dt><dd>{CFG["name"]}</dd><dt>{t("Contact person", "संपर्क व्यक्ति")}</dt><dd>{CFG["person"]}</dd><dt>{t("Phone and WhatsApp", "फ़ोन और WhatsApp")}</dt><dd><a href="tel:{CFG["tel"]}">{CFG["phone"]}</a><br><a href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></dd><dt>{t("Email", "ईमेल")}</dt><dd><a href="mailto:{CFG["email"]}">{CFG["email"]}</a></dd><dt>{t("Address", "पता")}</dt><dd>{"<br>".join(CFG["address"])}</dd><dt>{t("Registered office address", "पंजीकृत कार्यालय का पता")}</dt><dd>{tbc()}</dd><dt>{t("Business hours", "कार्य समय")}</dt><dd>{tbc()}</dd><dt>{t("Social media", "सोशल मीडिया")}</dt><dd>Instagram, Facebook, LinkedIn, YouTube: {tbc()}</dd><dt>CIN</dt><dd>{CFG["cin"]}</dd></dl><form class="panel form cols" data-msg="Website enquiry">{F_NAME}{F_EMAIL}{F_PHONE}{f("category", "Enquiry category", "पूछताछ श्रेणी", "", "select", CT)}{f("subject", "Subject", "विषय", "required", full=True)}{f("message", "Message", "संदेश", "required", "textarea", full=True)}{WANOTE}{send("Send message", "संदेश भेजें")}</form></div>')
+co += sec(f'<div class="split"><dl class="info"><dt>{t("Company", "कंपनी")}</dt><dd>{CFG["name"]}</dd><dt>{t("Contact person", "संपर्क व्यक्ति")}</dt><dd data-set="person">{CFG["person"]}</dd><dt>{t("Phone and WhatsApp", "फ़ोन और WhatsApp")}</dt><dd><a href="tel:{CFG["tel"]}" data-set="phone">{CFG["phone"]}</a><br><a href="https://wa.me/{CFG["whatsapp"]}" target="_blank" rel="noopener">WhatsApp</a></dd><dt>{t("Email", "ईमेल")}</dt><dd><a href="mailto:{CFG["email"]}" data-set="email">{CFG["email"]}</a></dd><dt>{t("Address", "पता")}</dt><dd data-set="address">{"<br>".join(CFG["address"])}</dd><dt>{t("Registered office address", "पंजीकृत कार्यालय का पता")}</dt><dd>{tbc()}</dd><dt>{t("Business hours", "कार्य समय")}</dt><dd>{tbc()}</dd><dt>{t("Social media", "सोशल मीडिया")}</dt><dd>Instagram, Facebook, LinkedIn, YouTube: {tbc()}</dd><dt>CIN</dt><dd>{CFG["cin"]}</dd></dl><form class="panel form cols" data-msg="Website enquiry">{F_NAME}{F_EMAIL}{F_PHONE}{f("category", "Enquiry category", "पूछताछ श्रेणी", "", "select", CT)}{f("subject", "Subject", "विषय", "required", full=True)}{f("message", "Message", "संदेश", "required", "textarea", full=True)}{WANOTE}{send("Send message", "संदेश भेजें")}</form></div>')
 page("contact.html", "Contact Rudravardhan Naturals Private Limited | RNPL", "Phone, WhatsApp, email and address for RNPL.", co, [(None, "Contact", "संपर्क")], ld(ORG))
 
 # ---- FAQ / BLOG / POLICIES ----
@@ -220,7 +235,8 @@ page("photo-credits.html", "Photo Credits | RNPL", "Sources and licences of phot
 
 # ---- 404, redirects, sitemap ----
 page("404.html", "Page not found | RNPL", "Page not found.", f'<div class="wrap page-top">{h(1, "Page not found", "पेज नहीं मिला")}{p("The page may have moved.", "शायद पेज बदल गया है।")}<div class="btns">{a("index.html", "Go to home", "होम पर जाएं", "btn")}</div></div><section></section>', index=False)
-for old, new in (("gallery.html", "shop.html"), ("product.html", "shop.html"), ("account.html", "dashboard.html"), ("admin.html", "dashboard.html")):
+page("product.html", "Product | RNPL", "Product details.", '<div id="pdyn"></div>', [("shop.html", "Products", "उत्पाद"), (None, "Product", "उत्पाद")], index=False)
+for old, new in (("gallery.html", "shop.html"), ("account.html", "dashboard.html"), ("admin.html", "dashboard.html")):
     (ROOT / old).write_text(f'<!doctype html><meta charset="utf-8"><title>RNPL</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={new}"><a href="{new}">Continue</a>\n', encoding="utf-8")
 (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in PAGES) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")

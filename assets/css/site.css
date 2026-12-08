@@ -191,3 +191,17 @@ fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 12px
   .acct, .acct-out { min-height: 34px; padding: 0 12px; font-size: .86rem; }
 }
 @media (max-width: 370px) { .acct, .acct-out { padding: 0 8px; font-size: .78rem; min-height: 32px; } .langs button { padding: 4px 7px; } }
+/* admin photos, preview flag, announcement */
+.photos { display: grid; gap: 14px; } .photo-field b { display: block; margin-bottom: 6px; } .photo-row { display: flex; gap: 14px; align-items: flex-start; flex-wrap: wrap; }
+.photo-prev { width: 96px; height: 120px; object-fit: contain; border: 1px solid var(--line); border-radius: 8px; background: var(--mist); } .upload { cursor: pointer; margin-bottom: 8px; }
+.preview-flag { position: fixed; left: 10px; bottom: 10px; z-index: 45; background: #7a5200; color: #fff; padding: 8px 12px; border-radius: 20px; font-size: .8rem; font-weight: 700; text-decoration: none; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); max-width: calc(100vw - 100px); }
+.announce { text-align: center; color: #fff; font-weight: 600; padding-top: 6px; padding-bottom: 6px; font-size: .9rem; } .announce[hidden] { display: none; }
+/* PIN-code delivery checker */
+.pin-form { margin: 14px 0; } .pin-form label { font-weight: 600; font-size: .92rem; } .pin-form span { display: flex; gap: 8px; margin-top: 4px; }
+.pin-form input { flex: 1; min-width: 0; max-width: 200px; min-height: 42px; padding: 8px 12px; border: 1px solid #a9b8a0; border-radius: 8px; }
+.pin-result { background: var(--mist); border-left: 4px solid var(--leaf); padding: 10px 12px; font-size: .95rem; }
+.zone-table input { width: 100%; min-width: 70px; min-height: 38px; padding: 6px 8px; border: 1px solid #a9b8a0; border-radius: 6px; } .zone-table td { padding-right: 8px; }
+/* stock */
+.chip.none { opacity: .45; text-decoration: line-through; cursor: not-allowed; } .low { color: #b3261e; }
+.size-row { grid-template-columns: 1fr 100px 90px 40px; } .size-head { display: grid; grid-template-columns: 1fr 100px 90px 40px; gap: 8px; margin: 4px 0; font-size: .82rem; font-weight: 600; color: var(--soft); }
+@media (max-width: 599px) { .size-row, .size-head { grid-template-columns: 1fr 78px 70px 34px; gap: 6px; } .size-row input { padding: 8px 6px; } .preview-flag { font-size: .7rem; padding: 6px 10px; max-width: calc(100vw - 90px); } }

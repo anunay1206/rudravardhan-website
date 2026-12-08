@@ -45,11 +45,13 @@
     if (tab === "orders") body = ordersTable(os);
     else if (tab === "customers") body = customersTable(us, os);
     else if (tab === "products") body = '<div id="admin"></div>';
-    else body = '<div class="tiles">' + tile(os.length, "Orders") + tile(paid, "Paid (test)") + tile(cod, "Cash on delivery") + tile(os.filter(function (o) { return o.status === "awaiting" || o.status === "failed"; }).length, "Awaiting payment") + tile(os.filter(inProgress).length, "To fulfil") + tile(us.length, "Customers") + tile(R.P.length, "Products") + "</div>" +
-      "<h2>Recent orders</h2>" + (os.length ? ordersTable(os.slice(0, 5), true) : "<p>No orders yet.</p>");
+    else if (tab === "settings") body = '<div id="settings"></div>';
+    else body = '<div class="tiles">' + tile(os.length, "Orders") + tile(paid, "Paid (test)") + tile(cod, "Cash on delivery") + tile(os.filter(function (o) { return o.status === "awaiting" || o.status === "failed"; }).length, "Awaiting payment") + tile(os.filter(inProgress).length, "To fulfil") + tile(us.length, "Customers") + tile(R.P.length, "Products") + tile(R.P.reduce(function (n, p) { return n + p.sizes.filter(function (s) { var l = R.left(p.id, s.w); return l !== Infinity && l <= 5; }).length; }, 0), "Low stock (≤5 packs)") + "</div>" +
+      "<h2>Recent orders</h2>" + (os.length ? ordersTable(os.slice(0, 5), true) : "<p>No orders yet.</p>") + backupPanel();
     root.innerHTML = '<p class="alert">Demo admin: it shows only data saved in this browser, and the admin123 login is not secure. Connect a database and change the admin password before real use.</p>' +
-      tabs([["overview", "Overview"], ["orders", "Orders (" + os.length + ")"], ["customers", "Customers (" + us.length + ")"], ["products", "Products"]]) + '<div class="admin-body">' + body + "</div>";
+      tabs([["overview", "Overview"], ["orders", "Orders (" + os.length + ")"], ["customers", "Customers (" + us.length + ")"], ["products", "Products"], ["settings", "Site settings"]]) + '<div class="admin-body">' + body + "</div>";
     if (tab === "products" && window.RNPL_MOUNT_PRODUCTS) window.RNPL_MOUNT_PRODUCTS(document.getElementById("admin"));
+    if (tab === "settings" && window.RNPL_MOUNT_SETTINGS) window.RNPL_MOUNT_SETTINGS(document.getElementById("settings"));
   }
   function stageSelect(o) {
     if (!R.isDone(o)) return "<small>Waiting for payment</small>";
@@ -58,7 +60,7 @@
   }
   function ordersTable(os, short) {
     if (!os.length) return "<p>No orders yet.</p>";
-    return (short ? "" : '<div class="btns"><button class="btn line-btn" data-csv>Download orders (CSV)</button></div>') + '<div class="table-wrap"><table class="spec admin-table"><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th>Total</th></tr>' +
+    return (short ? "" : '<div class="btns"><button class="btn line-btn" data-xlsx>Download Excel (orders, customers, products)</button></div>') + '<div class="table-wrap"><table class="spec admin-table"><tr><th>Order</th><th>Customer</th><th>Items</th><th>Payment</th><th>Status</th><th>Total</th></tr>' +
       os.map(function (o) {
         return "<tr><td><b>" + esc(o.id) + "</b><br><small>" + esc(new Date(o.date).toLocaleString("en-IN")) + "</small></td><td>" + esc(o.c.name) + "<br><small>" + esc(o.c.phone) + "<br>" + esc([o.c.city, o.c.state].join(", ")) + "</small></td><td>" +
           o.items.map(function (i) { return esc(i.name) + " (" + esc(i.w || "TBC") + ") × " + i.qty; }).join("<br>") + "</td><td>" + R.statusHTML(o) + (o.method ? "<br><small>" + esc(R.METHOD[o.method][0]) + "</small>" : "") + "</td><td>" + stageSelect(o) + "</td><td>" + (o.total == null ? "TBC" : R.money(o.total)) + "</td></tr>";
@@ -71,13 +73,68 @@
       return "<tr><td>" + esc(u.name) + "</td><td>" + esc(u.phone) + "</td><td>" + esc(u.email || "—") + "</td><td>" + esc(new Date(u.created).toLocaleDateString("en-IN")) + "</td><td>" + n + "</td><td>" + esc((u.address && u.address.city) || "—") + "</td></tr>";
     }).join("") + "</table></div>";
   }
-  function csv() {
-    var q = function (v) { return '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"'; };
-    var rows = ["Order,Date,Payment,Status,Method,Name,Mobile,Email,Address,City,State,PIN,Items,Total"].concat(R.orders().map(function (o) {
-      return [o.id, o.date, o.status, o.stage || "", o.method || "", o.c.name, o.c.phone, o.c.email, o.c.address, o.c.city, o.c.state, o.c.pin, o.items.map(function (x) { return x.name + " (" + (x.w || "TBC") + ") x" + x.qty; }).join("; "), o.total == null ? "" : o.total].map(q).join(",");
-    }));
-    var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" })); a.download = "rnpl-orders.csv"; document.body.appendChild(a); a.click(); setTimeout(function () { a.remove(); }, 500);
+  /* ---- Excel export and automatic backup ----
+     A real .xlsx file (SheetJS, loaded only when needed) with columns sized to their contents.
+     Backups run while the admin dashboard is open and online, once the chosen interval has passed. */
+  var xlsxLib;
+  function loadXlsx() {
+    if (xlsxLib) return xlsxLib;
+    xlsxLib = new Promise(function (ok, fail) { var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"; sc.onload = function () { ok(window.XLSX); }; sc.onerror = function () { xlsxLib = null; fail(); }; document.head.appendChild(sc); });
+    return xlsxLib;
   }
+  function sheet(X, rows) {
+    var ws = X.utils.aoa_to_sheet(rows);
+    ws["!cols"] = rows[0].map(function (_, c) { var w = 8; rows.forEach(function (r) { String(r[c] == null ? "" : r[c]).split("\n").forEach(function (part) { w = Math.max(w, part.length + 2); }); }); return { wch: Math.min(w, 70) }; });
+    ws["!autofilter"] = { ref: X.utils.encode_range({ s: { r: 0, c: 0 }, e: { r: rows.length - 1, c: rows[0].length - 1 } }) };
+    ws["!freeze"] = { xSplit: 0, ySplit: 1 };
+    return ws;
+  }
+  function workbook(X) {
+    var dt = function (d) { return d ? new Date(d).toLocaleString("en-IN") : ""; };
+    var orders = [["Order ID", "Order date", "Payment", "Status", "Payment method", "Customer", "Mobile", "Email", "Address", "City", "State", "PIN", "Items", "Subtotal (₹)", "Delivery (₹)", "Delivery zone", "COD fee (₹)", "Total (₹)"]].concat(R.orders().map(function (o) {
+      return [o.id, dt(o.date), o.status, o.stage || (R.isDone(o) ? "placed" : ""), o.method ? R.METHOD[o.method][0] : "", o.c.name, o.c.phone, o.c.email || "", o.c.address, o.c.city, o.c.state, o.c.pin,
+        o.items.map(function (x) { return x.name + " (" + (x.w || "size TBC") + ") × " + x.qty; }).join("; "), o.subtotal == null ? "" : o.subtotal, o.delivery ? o.delivery.charge : "", o.delivery ? o.delivery.en : "", o.codFee || "", o.total == null ? "" : o.total];
+    }));
+    var items = [["Order ID", "Order date", "Product", "Pack size", "Quantity", "Price each (₹)", "Line total (₹)"]];
+    R.orders().forEach(function (o) { o.items.forEach(function (x) { items.push([o.id, dt(o.date), x.name, x.w || "TBC", x.qty, x.price == null ? "" : x.price, x.price == null ? "" : x.price * x.qty]); }); });
+    var customers = [["Name", "Mobile", "Email", "Joined", "Orders", "Address", "City", "State", "PIN"]].concat(R.users().map(function (u) {
+      var a = u.address || {}; return [u.name, u.phone, u.email || "", dt(u.created), R.orders().filter(function (o) { return o.uid === u.id; }).length, a.address || "", a.city || "", a.state || "", a.pin || ""];
+    }));
+    var products = [["Product", "Web id", "Category", "Status", "Pack size", "Price (₹)", "Stock left"]];
+    R.P.forEach(function (p) { p.sizes.forEach(function (s) { var l = R.left(p.id, s.w); products.push([p.name.en, p.id, p.cat, p.status || "enquiry", s.w || "TBC", s.price == null ? "on enquiry" : s.price, l === Infinity ? "not tracked" : l]); }); });
+    var wb = X.utils.book_new();
+    X.utils.book_append_sheet(wb, sheet(X, orders), "Orders");
+    X.utils.book_append_sheet(wb, sheet(X, items), "Order items");
+    X.utils.book_append_sheet(wb, sheet(X, customers), "Customers");
+    X.utils.book_append_sheet(wb, sheet(X, products), "Products and stock");
+    return wb;
+  }
+  function excel(auto) {
+    return loadXlsx().then(function (X) {
+      var d = new Date(), stamp = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2) + "_" + ("0" + d.getHours()).slice(-2) + ("0" + d.getMinutes()).slice(-2);
+      X.writeFile(workbook(X), (auto ? "RNPL-backup-" : "RNPL-data-") + stamp + ".xlsx");
+      var b = backup(); b.last = Date.now(); saveBackup(b);
+      R.toast(auto ? "Automatic backup saved to your Downloads folder" : "Excel file downloaded");
+      if (tab === "overview") render();
+    }, function () { R.toast("Could not create the Excel file. Check the internet connection."); });
+  }
+  function backup() { var b = R.store.get("backup", null); return b || { days: 3, time: "10:00", last: 0, on: true }; }
+  function saveBackup(b) { R.store.set("backup", b); }
+  function backupDue() {
+    var b = backup(); if (!b.on || !navigator.onLine) return false;
+    var now = new Date(), hm = (b.time || "00:00").split(":"), todayAt = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +hm[0] || 0, +hm[1] || 0);
+    return now >= todayAt && Date.now() - (b.last || 0) >= (b.days || 3) * 864e5 - 60e3;
+  }
+  function checkBackup() { if (R.isAdmin() && backupDue()) excel(true); }
+  function backupPanel() {
+    var b = backup();
+    return '<form class="panel form cols" id="backup"><h2 class="full">Backup</h2><p class="full"><small>Saves an Excel file (orders, order items, customers, products and stock) to this computer\'s Downloads folder. It runs automatically when this dashboard is open and online and a backup is due.</small></p>' +
+      '<label class="check full"><input type="checkbox" name="on"' + (b.on ? " checked" : "") + "> Automatic backup</label>" +
+      '<label>Every (days)<input type="number" name="days" min="1" max="30" value="' + (b.days || 3) + '"></label><label>After this time<input type="time" name="time" value="' + R.esc(b.time || "10:00") + '"></label>' +
+      '<p class="full">Last backup: <b>' + (b.last ? new Date(b.last).toLocaleString("en-IN") : "never") + "</b>" + (b.last ? " · next due " + new Date(Math.max(Date.now(), b.last + (b.days || 3) * 864e5)).toLocaleDateString("en-IN") + " after " + R.esc(b.time) : "") + "</p>" +
+      '<div class="btns full"><button class="btn" type="submit">Save backup settings</button><button class="btn line-btn" type="button" data-xlsx>Backup now (Excel)</button></div></form>';
+  }
+
 
   function render() {
     if (R.isAdmin()) return admin();
@@ -85,13 +142,13 @@
     if (!u) { location.replace("login.html?next=dashboard.html"); return; }
     customer(u);
   }
-  window.RNPL_DASH_RENDER = function () { if (tab !== "products") render(); };
+  window.RNPL_DASH_RENDER = function () { if (tab !== "products" && tab !== "settings") render(); };
 
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     if (b.dataset.dtab) { tab = b.dataset.dtab; render(); }
     else if ("logout" in b.dataset) R.logout();
-    else if ("csv" in b.dataset) csv();
+    else if ("xlsx" in b.dataset) { b.disabled = true; excel(false).then(function () { b.disabled = false; }); }
   });
   root.addEventListener("change", function (e) {
     var s = e.target.closest("[data-stage]"); if (!s || !R.isAdmin()) return;
@@ -101,6 +158,11 @@
   root.addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.target, u = R.me(), err = function (m) { var el = f.querySelector(".form-error"); el.textContent = m; el.hidden = false; };
+    if (f.id === "backup") {
+      if (!R.isAdmin()) return;
+      var bk = backup(); bk.on = f.elements.on.checked; bk.days = Math.max(1, Math.min(30, Math.round(+f.elements.days.value || 3))); bk.time = f.elements.time.value || "10:00";
+      saveBackup(bk); R.toast("Backup settings saved"); render(); checkBackup(); return;
+    }
     if (!u) return;
     var g = function (n) { return (f.elements[n] ? f.elements[n].value : "").trim(); };
     if (f.id === "profile") {
@@ -118,4 +180,6 @@
     }
   });
   render();
+  // Automatic backup: check now, whenever the connection comes back, and every 10 minutes while open.
+  checkBackup(); window.addEventListener("online", checkBackup); setInterval(checkBackup, 600e3);
 })();
