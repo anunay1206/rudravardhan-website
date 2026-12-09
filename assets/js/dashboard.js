@@ -18,7 +18,7 @@
     var body;
     if (tab === "orders") body = os.length ? '<div class="orders">' + os.map(R.orderHTML).join("") + "</div>" : empty(L("You have no orders yet.", "अभी कोई ऑर्डर नहीं है।"));
     else if (tab === "wishlist") body = wish.length ? '<div class="grid" id="dgrid"></div>' : empty(L("No saved products yet. Tap the heart on a product to keep it here.", "अभी कोई उत्पाद सेव नहीं है। उत्पाद पर दिल का निशान दबाएं।"));
-    else if (tab === "profile") body = profileForm(u) + passwordForm();
+    else if (tab === "profile") body = profileForm(u) + (u.hash ? passwordForm() : '<p class="note" style="margin-top:18px">' + L("You sign in with Google, so there is no separate password to change.", "आप Google से लॉगिन करते हैं, इसलिए अलग पासवर्ड नहीं है।") + "</p>");
     else body = '<div class="tiles">' + tile(os.length, L("Orders", "ऑर्डर")) + tile(os.filter(inProgress).length, L("In progress", "प्रक्रिया में")) + tile(wish.length, L("Wishlist", "विशलिस्ट")) + "</div>" +
       (os.length ? "<h2>" + L("Latest order", "हाल का ऑर्डर") + "</h2>" + R.orderHTML(os[0]) : empty(L("Your orders will appear here.", "आपके ऑर्डर यहाँ दिखेंगे।")));
     root.innerHTML = "<p class=\"lead\">" + L("Hello, ", "नमस्ते, ") + esc(u.name) + "</p>" + tabs([["overview", L("Overview", "सारांश")], ["orders", L("My orders", "मेरे ऑर्डर") + " (" + os.length + ")"], ["wishlist", L("Wishlist", "विशलिस्ट")], ["profile", L("Profile and password", "प्रोफ़ाइल और पासवर्ड")]]) + '<div class="admin-body">' + body + "</div>";

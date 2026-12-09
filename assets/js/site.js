@@ -345,6 +345,14 @@
   function myOrders() { var u = me(); return u ? orders().filter(function (o) { return o.uid === u.id; }) : []; }
   var nextPage = function () { var n = params.get("next") || ""; return /^[a-z0-9-]+\.html$/.test(n) ? n : "dashboard.html"; };
   function authError(f, msg) { var el = $(".form-error", f); el.textContent = msg; el.hidden = false; }
+  /* Called by google-login.js once Google has confirmed the visitor's email address. */
+  function googleLogin(g) {
+    var em = String(g.email).toLowerCase(), list = users();
+    var u = list.filter(function (x) { return x.google === g.uid; })[0] || list.filter(function (x) { return x.email && x.email.toLowerCase() === em; })[0];
+    if (u) { u.google = g.uid; if (!u.photo && g.photo) u.photo = g.photo; saveUser(u); }
+    else { u = { id: "U" + Date.now().toString(36).toUpperCase(), name: g.name, phone: "", email: em, google: g.uid, photo: g.photo, created: new Date().toISOString(), address: {} }; list.push(u); store.set("users", list); }
+    startSession("customer", u.id); location.href = nextPage();
+  }
   function setupAuth() {
     var lf = $("#login-form"), rf = $("#register-form");
     if (!lf) return;
@@ -630,7 +638,7 @@
   applySettings();
   setupAuth();
   window.RNPL = { store: store, esc: esc, L: L, money: money, toast: toast, grid: grid, orders: orders, myOrders: myOrders, getOrder: getOrder, saveOrder: saveOrder, orderHTML: orderHTML,
-    statusHTML: statusHTML, left: left, isDone: isDone, METHOD: METHOD, users: users, saveUser: saveUser, me: me, isAdmin: isAdmin, logout: logout, sha: sha,
+    statusHTML: statusHTML, left: left, isDone: isDone, METHOD: METHOD, users: users, saveUser: saveUser, me: me, isAdmin: isAdmin, logout: logout, sha: sha, googleLogin: googleLogin,
     wishlist: function () { return P.filter(function (p) { return store.get("wish", []).indexOf(p.id) > -1; }); } };
   Object.defineProperty(window.RNPL, "P", { get: function () { refreshCatalog(); return P; } });
   applyLang();
