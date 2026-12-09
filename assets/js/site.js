@@ -506,7 +506,7 @@
     var two = p.photo && p.photo !== p.img;
     var feat = [pl(p.character || p.short), L("Packaging: ", "पैकिंग: ") + (sizes.length ? sizes.join(", ") : L("pack size confirmed on enquiry", "पैक साइज़ पूछताछ पर")), L("Storage: closed container, cool and dry place", "भंडारण: बंद डिब्बा, ठंडी और सूखी जगह")];
     el.innerHTML = '<section style="padding-top:24px"><div class="wrap pd"><div><div class="pd-img"><img id="pd-main" src="' + esc(p.img) + '" alt="' + esc(pl(p.name)) + '"></div>' +
-      (two ? '<div class="thumbs"><button data-img="' + esc(p.img) + '" aria-pressed="true" aria-label="Show main photo"><img src="' + esc(p.img) + '" alt=""></button><button data-img="' + esc(p.photo) + '" aria-pressed="false" aria-label="Show second photo"><img src="' + esc(p.photo) + '" alt=""></button></div>' : "") +
+      (two ? '<div class="thumbs"><button data-img="' + esc(p.img) + '" aria-pressed="true" aria-label="Show main photo"><img src="' + esc(p.img) + '" alt="" width="80" height="100"></button><button data-img="' + esc(p.photo) + '" aria-pressed="false" aria-label="Show second photo"><img src="' + esc(p.photo) + '" alt="" width="80" height="100"></button></div>' : "") +
       '</div><div><h1>' + esc(pl(p.name)) + "</h1><p>" + esc(pl(p.short)) + '</p><p class="caption">' + L("Manufactured and distributed by Rudravardhan Naturals Private Limited", "निर्माता और वितरक: रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड") + '</p><p class="tagline">' + L("Manoj Masale – Shuddhta Ki Pehchaan", "मनोज मसाले – शुद्धता की पहचान") + '</p><div id="buybox" data-id="' + esc(p.id) + '"></div></div></div></section>' +
       '<section class="mist"><div class="wrap"><div class="pd"><div><h2>' + L("Overview", "परिचय") + "</h2><p>" + esc(pl(p.overview || p.short)) + "</p><h2>" + L("Key Features", "मुख्य बातें") + "</h2><ul>" + feat.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") +
       "<li>" + L("Quality specifications", "गुणवत्ता विवरण") + ": " + tbc + "</li></ul>" + (p.uses && pl(p.uses) ? "<h2>" + L("Common Uses", "सामान्य उपयोग") + "</h2><p>" + esc(pl(p.uses)) + "</p>" : "") +
@@ -659,6 +659,10 @@
       if (m) { location.replace("product.html?id=" + m[1]); return; }
       document.body.insertAdjacentHTML("beforeend", '<a class="preview-flag" href="dashboard.html">Preview: unpublished admin changes (this browser only)</a>');
     }
+  }
+  // Installable app + offline page (sw.js sits next to the pages, so it covers the whole site).
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+    window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
   }
   applySettings();
   setupAuth();

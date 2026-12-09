@@ -10,7 +10,7 @@ window.RNPL_PRODUCTS = [
     "cat": "cardamom",
     "status": "enquiry",
     "img": "assets/img/pack-elaichi.webp?v=3",
-    "photo": "assets/img/photo-elaichi.jpg",
+    "photo": "assets/img/photo-elaichi.webp",
     "name": {
       "en": "Manoj Elaichi (Cardamom)",
       "hi": "मनोज इलायची"
@@ -56,7 +56,7 @@ window.RNPL_PRODUCTS = [
     "cat": "spices",
     "status": "enquiry",
     "img": "assets/img/pack-haldi.webp?v=3",
-    "photo": "assets/img/photo-haldi.jpg",
+    "photo": "assets/img/photo-haldi.webp",
     "name": {
       "en": "Manoj Haldi (Turmeric)",
       "hi": "मनोज हल्दी"
@@ -90,7 +90,7 @@ window.RNPL_PRODUCTS = [
     "cat": "spices",
     "status": "enquiry",
     "img": "assets/img/pack-mirch.webp?v=3",
-    "photo": "assets/img/photo-mirch.jpg",
+    "photo": "assets/img/photo-mirch.webp",
     "name": {
       "en": "Manoj Lal Mirch (Red Chilli)",
       "hi": "मनोज लाल मिर्च"
@@ -124,7 +124,7 @@ window.RNPL_PRODUCTS = [
     "cat": "spices",
     "status": "enquiry",
     "img": "assets/img/pack-dhania.webp?v=3",
-    "photo": "assets/img/photo-dhania.jpg",
+    "photo": "assets/img/photo-dhania.webp",
     "name": {
       "en": "Manoj Dhania (Coriander)",
       "hi": "मनोज धनिया"

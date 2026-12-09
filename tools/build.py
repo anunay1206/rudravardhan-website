@@ -1,6 +1,6 @@
 """Builds every HTML page. Run from anywhere:  python tools/build.py
 Company details are in CFG below; products are in assets/js/products.js."""
-import hashlib, html, json, pathlib, re
+import datetime, hashlib, html, json, pathlib, re
 from content import FAQ, POSTS, POLICIES, TBC
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -60,6 +60,15 @@ def ld(d): return '<script type="application/ld+json">' + json.dumps(d, ensure_a
 ORG = {"@context": "https://schema.org", "@type": "Organization", "name": CFG["name"], "alternateName": "RNPL", "url": BASE, "logo": BASE + "assets/img/logo.png", "email": CFG["email"], "telephone": CFG["tel"],
        "address": {"@type": "PostalAddress", "streetAddress": "G-69, Varun Nagar, Rajharsh Colony, Kolar Road", "addressLocality": "Bhopal", "addressRegion": "Madhya Pradesh", "postalCode": "462042", "addressCountry": "IN"}}
 
+def offers(x):
+    priced = [z for z in x.get("sizes", []) if z.get("price")]
+    if not priced: return {}
+    url = BASE + f"product-{x['id']}.html"
+    stock = any((z.get("stock") is None) or z.get("stock", 0) > 0 for z in priced)
+    return {"offers": {"@type": "AggregateOffer", "priceCurrency": "INR", "lowPrice": min(z["price"] for z in priced), "highPrice": max(z["price"] for z in priced),
+            "offerCount": len(priced), "url": url, "availability": "https://schema.org/" + ("InStock" if stock else "OutOfStock"),
+            "seller": {"@type": "Organization", "name": CFG["name"]}}}
+
 def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", js=""):
     cur = fn if any(fn == n[0] for n in NAV) else {"product": "shop.html", "blog": "blog.html"}.get(fn.split("-")[0], "")
     nav = "".join(t(en, hi, "a", f'href="{u}"' + (' aria-current="page"' if u == cur else "")) for u, en, hi in NAV)
@@ -79,7 +88,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <title>{e(title)}</title><meta name="description" content="{e(desc)}">
 {'' if index else '<meta name="robots" content="noindex">'}<link rel="canonical" href="{url}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:image" content="{BASE}assets/img/{og}"><meta property="og:url" content="{url}"><meta property="og:type" content="website">
-{"" if fn.startswith("blog-") or fn[:-5] in POLICIES else '<meta name="google" content="notranslate">'}<meta name="theme-color" content="#0f4d24"><link rel="icon" href="assets/img/icon-192.png"><link rel="apple-touch-icon" href="assets/img/icon-192.png">
+{"" if fn.startswith("blog-") or fn[:-5] in POLICIES else '<meta name="google" content="notranslate">'}<meta name="theme-color" content="#0f4d24"><link rel="icon" href="assets/img/icon-192.png"><link rel="apple-touch-icon" href="assets/img/icon-192.png"><link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@700&family=Dancing+Script:wght@600&family=Mukta:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css?v={VER}">{extra}
@@ -89,7 +98,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <div class="strip notranslate" translate="no"><div class="wrap announce" data-set="announce" data-hi="{e(SET["announcement"]["hi"] or SET["announcement"]["en"])}"{"" if SET["announcement"]["en"] else " hidden"}>{e(SET["announcement"]["en"])}</div><div class="wrap userbar" id="userbar" aria-live="polite"></div></div>
 <header class="header notranslate" translate="no"><div class="wrap head-row">
 <button class="icon menu-btn" data-open=".mnav" aria-label="Open menu">{ico("menu")}</button>
-<a class="brand" href="index.html"><img src="assets/img/logo.webp" alt="RNPL" width="750" height="452"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-cin">CIN: {CFG["cin"]}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
+<a class="brand" href="index.html"><img src="assets/img/logo-sm.webp" alt="RNPL" width="320" height="193"><span><span class="brand-name" style="display:block">{NAME}</span><span class="brand-cin">CIN: {CFG["cin"]}</span><span class="brand-tag">Nature's Goodness, Your Wellness</span></span></a>
 <span class="row-break" aria-hidden="true"></span><div class="langs" role="group" aria-label="Language"><button data-lang="en" aria-pressed="true">English</button><button data-lang="hi" aria-pressed="false" lang="hi">हिंदी</button></div>
 <a class="acct" href="login.html"><span class="acct-long">Log in / Create account</span><span class="acct-short">Log in</span></a><button class="acct-out" data-signout hidden>Log out</button>
 <a class="icon orders-link" href="orders.html" aria-label="My orders">{ico("box")}<span class="lbl">{t("Orders", "ऑर्डर")}</span><span class="count ocount" hidden>0</span></a>
@@ -100,7 +109,7 @@ def page(fn, title, desc, body, crumbs=None, extra="", index=True, og="og.png", 
 <aside class="drawer" inert aria-label="Cart"><div class="panel-head">{t("Your Cart", "आपका कार्ट", "h2")}<button class="icon" data-close aria-label="Close cart">{ico("x")}</button></div><div class="drawer-body"></div><div class="drawer-foot"></div></aside>
 <main id="main">{bc}{body}</main>
 <footer class="footer"><div class="wrap"><div class="foot">
-<div><img src="assets/img/logo.webp" alt="RNPL logo" width="750" height="452" loading="lazy"><h2>{CFG["name"]}</h2>{p("An Indian company focused on natural products and consumer goods.", "प्राकृतिक उत्पादों और उपभोक्ता वस्तुओं पर केंद्रित भारतीय कंपनी।")}<p class="tagline" style="font-size:1.25rem">Nature's Goodness, Your Wellness</p></div>
+<div><img src="assets/img/logo-sm.webp" alt="RNPL logo" width="320" height="193" loading="lazy" decoding="async"><h2>{CFG["name"]}</h2>{p("An Indian company focused on natural products and consumer goods.", "प्राकृतिक उत्पादों और उपभोक्ता वस्तुओं पर केंद्रित भारतीय कंपनी।")}<p class="tagline" style="font-size:1.25rem">Nature's Goodness, Your Wellness</p></div>
 <div>{h(2, "Explore", "देखें")}<ul class="two-col">{"".join(f"<li>{a(*n)}</li>" for n in NAV)}</ul></div>
 <div>{h(2, "Products", "उत्पाद")}<ul>{"".join(f"<li>{a('shop.html?cat=' + c[0], c[1], c[2])}</li>" for c in CATS)}</ul>{h(2, "My Account", "मेरा खाता")}<ul><li>{a("orders.html", "My Orders", "मेरे ऑर्डर")}</li><li>{a("dashboard.html", "Account", "खाता")}</li><li>{a("cart.html", "Cart", "कार्ट")}</li></ul></div>
 <div>{h(2, "Policies", "नीतियाँ")}<ul>{"".join(f"<li>{a(k + '.html', v[0].replace(' Policy', '').replace('Shipping and Delivery', 'Shipping and Delivery'), POLICY_HI[k])}</li>" for k, v in POLICIES.items())}</ul></div>
@@ -135,7 +144,7 @@ def send(en, hi): return f'<div class="btns full">{t(en + " on WhatsApp", hi + "
 WANOTE = p("The form opens WhatsApp or your email app with your message ready. Press send there to reach us.", "फॉर्म आपका संदेश WhatsApp या ईमेल ऐप में खोलता है। वहाँ भेजें दबाएं।", "note full")
 
 # ---- HOME ----
-cats = "".join((f'<a class="cat" href="shop.html?cat={c}"><img src="assets/img/photo-{im}.jpg" alt="" width="1000" height="1000" loading="lazy">' if im else '<div class="cat">') + f'<span><b>{t(en, hi)}</b><small>{t(d, dh)}</small></span>' + ("</a>" if im else "</div>") for c, en, hi, d, dh, im in CATS)
+cats = "".join((f'<a class="cat" href="shop.html?cat={c}"><img src="assets/img/cat-{im}.webp" alt="" width="240" height="240" loading="lazy" decoding="async">' if im else '<div class="cat">') + f'<span><b>{t(en, hi)}</b><small>{t(d, dh)}</small></span>' + ("</a>" if im else "</div>") for c, en, hi, d, dh, im in CATS)
 WHY = [("Quality-Oriented Approach", "गुणवत्ता पर ध्यान", "Quality is a consideration from product selection through to packaging and delivery.", "उत्पाद चुनने से लेकर पैकिंग और डिलीवरी तक गुणवत्ता का ध्यान।"), ("Customer-Centric Business", "ग्राहक पहले", "We aim to make it easy to ask, order and get help.", "पूछना, ऑर्डर करना और सहायता पाना आसान बनाना हमारा उद्देश्य है।"),
        ("Product Transparency", "उत्पाद में पारदर्शिता", "We prefer to say what is confirmed and leave out what is not.", "हम वही बताते हैं जिसकी पुष्टि हो।"), ("Responsible Business Practices", "ज़िम्मेदार व्यापार", "We seek fair, long-term relationships with customers, suppliers and partners.", "ग्राहकों, आपूर्तिकर्ताओं और साझेदारों के साथ लंबे संबंध।"),
        ("Consistent Service", "एक जैसी सेवा", "We work towards a dependable experience with every enquiry.", "हर पूछताछ पर भरोसेमंद अनुभव देने का प्रयास।"), ("Continuous Improvement", "निरंतर सुधार", "Customer feedback helps us decide what to do better.", "ग्राहकों की राय से हम बेहतर होते हैं।")]
@@ -143,7 +152,7 @@ home = f'''<div class="hero"><div class="wrap"><div><p class="legal">RNPL · Rud
 {t(e(SET["hero"]["text"]["en"]), SET["hero"]["text"]["hi"], "p", 'class="lead" data-set="hero-text"')}
 <div class="btns">{a("shop.html", "Shop Our Products", "उत्पाद देखें", "btn")}{a("about.html", "Explore Our Company", "कंपनी को जानें", "btn line-btn")}{a("contact.html", "Contact Us", "संपर्क करें")}</div>{t("Manoj Masale – Shuddhta Ki Pehchaan", "मनोज मसाले – शुद्धता की पहचान", "p", 'class="tagline"')}</div>
 <div class="hero-art">{"".join(f'<img src="{x["img"]}" alt="{e(x["name"]["en"])} concept pack" width="800" height="1000">' for x in PRODUCTS[:4])}</div></div></div>
-<div class="wrap photo-band"><img src="assets/img/photo-spices.jpg" alt="Sacks of colourful spices at an Indian market" width="1600" height="900"></div>'''
+<div class="wrap photo-band"><img src="assets/img/photo-spices.webp" alt="Sacks of colourful spices at an Indian market" width="1400" height="788" loading="lazy" decoding="async"></div>'''
 home += sec(f'<div class="split"><div>{h(2, "About Rudravardhan Naturals", "रुद्रवर्धन नैचुरल्स के बारे में")}</div><div>{p("Rudravardhan Naturals Private Limited (RNPL) is an Indian private limited company focused on the natural products and consumer goods segment.", "रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड (RNPL) प्राकृतिक उत्पादों और उपभोक्ता वस्तुओं पर केंद्रित एक भारतीय प्राइवेट लिमिटेड कंपनी है।")}{p("We aim to build a trusted brand by offering carefully selected products, maintaining transparent business practices and developing meaningful relationships with customers and business partners.", "चुने हुए उत्पाद, पारदर्शी व्यापार और ग्राहकों व साझेदारों से अच्छे संबंधों के साथ हम एक भरोसेमंद ब्रांड बनाना चाहते हैं।")}{p("Our approach is centred on product quality, customer satisfaction, responsible sourcing and continuous improvement. As we grow, our objective is to expand our product portfolio and create a strong presence in the Indian market.", "हमारा ध्यान गुणवत्ता, ग्राहक संतुष्टि, ज़िम्मेदार सोर्सिंग और निरंतर सुधार पर है। आगे चलकर हम उत्पादों की संख्या और भारतीय बाज़ार में अपनी उपस्थिति बढ़ाना चाहते हैं।")}</div></div>', "mist")
 home += sec(f'<div class="sec-top">{h(2, "Product Categories", "उत्पाद श्रेणियाँ")}</div><div class="cats">{cats}</div>')
 home += sec(f'<div class="sec-top">{h(2, "Featured Products", "प्रमुख उत्पाद")}{a("shop.html", "See all products", "सभी उत्पाद देखें")}</div>{t("Manoj Masale – Shuddhta Ki Pehchaan", "मनोज मसाले – शुद्धता की पहचान", "p", 'class="tagline"')}{p("Our products carry the Manoj brand, manufactured and distributed by Rudravardhan Naturals Private Limited.", "हमारे उत्पाद मनोज ब्रांड के हैं, जिनके निर्माता और वितरक रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड हैं।")}<div class="grid" id="featured"></div>', "mist")
@@ -178,11 +187,11 @@ for x in PRODUCTS:
     c = next((c for c in CATS if c[0] == x["cat"]), CATS[1])
     sizes = [s["w"] for s in x["sizes"] if s["w"]]
     rows = [("Brand", "ब्रांड", t("Manoj", "मनोज")), ("Category", "श्रेणी", t(c[1], c[2])), ("Available pack sizes", "पैक साइज़", (e(", ".join(sizes)) if sizes else tbc())), ("Net weight", "शुद्ध वज़न", t("As per selected pack", "चुने गए पैक के अनुसार") if sizes else tbc()), ("Ingredients", "सामग्री", tbc()), ("Nutritional information", "पोषण जानकारी", tbc()), ("Country of origin", "मूल देश", tbc()), ("Manufacturer and distributor", "निर्माता और वितरक", CFG["name"]), ("Shelf life", "उपयोग अवधि", tbc()), ("Manufacturing and best-before dates", "निर्माण और उपयोग तिथि", t("See product label", "उत्पाद लेबल देखें")), ("FSSAI licence / registration", "FSSAI लाइसेंस / पंजीकरण", tbc())]
-    b = f'<section style="padding-top:24px"><div class="wrap pd"><div><div class="pd-img"><img id="pd-main" src="{x["img"]}" alt="{e(x["name"]["en"])}" width="800" height="1000"></div>{"" if x["photo"] == x["img"] else f'<div class="thumbs"><button data-img="{x["img"]}" aria-pressed="true" aria-label="Show concept packaging"><img src="{x["img"]}" alt=""></button><button data-img="{x["photo"]}" aria-pressed="false" aria-label="Show spice photo"><img src="{x["photo"]}" alt=""></button></div>'}{p("Concept packaging and reference photo. The actual product and pack may look different.", "पैकिंग का प्रारूप और संदर्भ फोटो। वास्तविक उत्पाद और पैक अलग दिख सकते हैं।", "caption")}</div><div>{h(1, x["name"]["en"], x["name"]["hi"])}{p(x["short"]["en"], x["short"]["hi"])}{p("Manufactured and distributed by Rudravardhan Naturals Private Limited", "निर्माता और वितरक: रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड", "caption")}{TAGLINE}<div id="buybox" data-id="{x["id"]}"></div></div></div></section>'
+    b = f'<section style="padding-top:24px"><div class="wrap pd"><div><div class="pd-img"><img id="pd-main" src="{x["img"]}" alt="{e(x["name"]["en"])}" width="800" height="1000"></div>{"" if x["photo"] == x["img"] else f'<div class="thumbs"><button data-img="{x["img"]}" aria-pressed="true" aria-label="Show concept packaging"><img src="{x["img"]}" alt="" width="80" height="100"></button><button data-img="{x["photo"]}" aria-pressed="false" aria-label="Show spice photo"><img src="{x["photo"]}" alt="" width="80" height="100"></button></div>'}{p("Concept packaging and reference photo. The actual product and pack may look different.", "पैकिंग का प्रारूप और संदर्भ फोटो। वास्तविक उत्पाद और पैक अलग दिख सकते हैं।", "caption")}</div><div>{h(1, x["name"]["en"], x["name"]["hi"])}{p(x["short"]["en"], x["short"]["hi"])}{p("Manufactured and distributed by Rudravardhan Naturals Private Limited", "निर्माता और वितरक: रुद्रवर्धन नैचुरल्स प्राइवेट लिमिटेड", "caption")}{TAGLINE}<div id="buybox" data-id="{x["id"]}"></div></div></div></section>'
     b += sec(f'<div class="pd"><div>{h(2, "Overview", "परिचय")}{p(x["overview"]["en"], x["overview"]["hi"])}{h(2, "Key Features", "मुख्य बातें")}<ul>{t(x["character"]["en"], x["character"]["hi"], "li")}{t("Packaging: " + ("available in " + ", ".join(sizes) if sizes else "pack size confirmed on enquiry"), "पैकिंग: " + (", ".join(sizes) if sizes else "पैक साइज़ पूछताछ पर"), "li")}{t("Storage: closed container, cool and dry place", "भंडारण: बंद डिब्बा, ठंडी और सूखी जगह", "li")}<li>{t("Quality specifications", "गुणवत्ता विवरण")}: {tbc()}</li></ul>{h(2, "Common Uses", "सामान्य उपयोग")}{p(x["uses"]["en"], x["uses"]["hi"])}{h(2, "Storage", "रखने का तरीका")}{p("Follow the instructions on the pack. In general, keep spices in a closed container in a cool, dry place.", "पैक के निर्देश मानें। सामान्य तौर पर मसालों को बंद डिब्बे में ठंडी, सूखी जगह रखें।")}{h(2, "Customer Reviews", "ग्राहक समीक्षाएँ")}{REVIEW}</div><div>{h(2, "Specifications", "विवरण")}<table class="spec">{"".join(f"<tr>{t(r, rh, 'th', 'scope=row')}<td>{v}</td></tr>" for r, rh, v in rows)}</table></div></div>', "mist")
     b += sec(f'{h(2, "Related Products", "संबंधित उत्पाद")}<div class="grid" id="related" data-id="{x["id"]}"></div>')
     page(f'product-{x["id"]}.html', f'{x["name"]["en"]} | RNPL', f'{x["name"]["en"]} manufactured and distributed by Rudravardhan Naturals Private Limited. {x["short"]["en"]}', b, [("shop.html", "Products", "उत्पाद"), (None, x["name"]["en"], x["name"]["hi"])],
-         ld({"@context": "https://schema.org", "@type": "Product", "name": html.unescape(x["name"]["en"]), "description": html.unescape(x["overview"]["en"]), "image": BASE + x["img"], "category": c[1], "brand": {"@type": "Brand", "name": "Manoj"}, "manufacturer": {"@type": "Organization", "name": CFG["name"]}}), og=f"og-{x['id']}.jpg" if (ROOT / f"assets/img/og-{x['id']}.jpg").exists() else "og.png")
+         ld({"@context": "https://schema.org", "@type": "Product", "name": html.unescape(x["name"]["en"]), "description": html.unescape(x["overview"]["en"]), "image": BASE + x["img"], "category": c[1], "brand": {"@type": "Brand", "name": "Manoj"}, "manufacturer": {"@type": "Organization", "name": CFG["name"]}, "sku": x["id"], **offers(x)}), og=f"og-{x['id']}.jpg" if (ROOT / f"assets/img/og-{x['id']}.jpg").exists() else "og.png")
 
 # ---- CART / CHECKOUT / ACCOUNT ----
 page("cart.html", "Your Cart | RNPL", "Review the products in your cart.", f'<div class="wrap page-top">{h(1, "Your Cart", "आपका कार्ट")}</div><section style="padding-top:20px"><div class="wrap" id="cart"></div></section>', [(None, "Cart", "कार्ट")], index=False)
@@ -241,6 +250,14 @@ page("404.html", "Page not found | RNPL", "Page not found.", f'<div class="wrap 
 page("product.html", "Product | RNPL", "Product details.", '<div id="pdyn"></div>', [("shop.html", "Products", "उत्पाद"), (None, "Product", "उत्पाद")], index=False)
 for old, new in (("gallery.html", "shop.html"), ("account.html", "dashboard.html"), ("admin.html", "dashboard.html")):
     (ROOT / old).write_text(f'<!doctype html><meta charset="utf-8"><title>RNPL</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url={new}"><a href="{new}">Continue</a>\n', encoding="utf-8")
-(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc></url>\n" for u in PAGES) + "</urlset>\n", encoding="utf-8")
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{u}</loc><lastmod>{datetime.date.today().isoformat()}</lastmod></url>\n" for u in PAGES) + "</urlset>\n", encoding="utf-8")
 (ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n", encoding="utf-8")
+# ---- installable app: offline page, manifest, service worker ----
+page("offline.html", "You are offline | RNPL", "This page needs an internet connection.", top("You are offline", "आप ऑफ़लाइन हैं", "Please check your internet connection and try again. Pages you opened recently still work.", "कृपया इंटरनेट कनेक्शन जांचें और फिर कोशिश करें। हाल में खोले गए पेज अब भी खुलेंगे।") + sec('<p><a class="btn" href="index.html">' + t("Try again", "फिर कोशिश करें") + "</a></p>"), index=False)
+(ROOT / "manifest.webmanifest").write_text(json.dumps({
+    "name": CFG["name"], "short_name": "RNPL", "description": "Manoj spices by Rudravardhan Naturals Private Limited",
+    "start_url": "./", "scope": "./", "display": "standalone", "background_color": "#ffffff", "theme_color": "#0f4d24", "lang": "en-IN",
+    "icons": [{"src": "assets/img/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+              {"src": "assets/img/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}]}, indent=2), encoding="utf-8")
+(ROOT / "sw.js").write_text((ROOT / "tools/sw-template.js").read_text(encoding="utf-8").replace("__VER__", VER), encoding="utf-8")
 print(len(PAGES), "indexable pages built, version", VER)
