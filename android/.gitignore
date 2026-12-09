@@ -1,0 +1,11 @@
+# build output and machine-specific files
+.gradle/
+build/
+app/build/
+local.properties
+# signing key and its passwords: keep private, back up safely
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
