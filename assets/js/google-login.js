@@ -18,13 +18,13 @@ const auth = getAuth(initializeApp(firebaseConfig));
 const provider = new GoogleAuthProvider();
 provider.setCustomParameters({ prompt: "select_account" });
 
-const btn = document.getElementById("google-btn");
-const errBox = document.getElementById("google-error");
+const btns = Array.from(document.querySelectorAll(".google-btn"));
+let errBox = document.querySelector(".google-error");
 const R = () => window.RNPL;
 const L = (en, hi) => (R() ? R().L(en, hi) : en);
 
 function showError(msg) { if (errBox) { errBox.textContent = msg; errBox.hidden = false; } }
-function busy(on) { if (btn) { btn.disabled = on; btn.classList.toggle("is-busy", on); } }
+function busy(on, b) { btns.forEach((x) => { x.disabled = on; }); if (b) b.classList.toggle("is-busy", on); }
 
 function finish(user) {
   if (!user || !user.email) return showError(L("Google did not share an email address. Please try another account.", "Google ने ईमेल नहीं दिया। कृपया दूसरा खाता आज़माएं।"));
@@ -46,17 +46,18 @@ function explain(e) {
 // Finish a sign-in that went through a full-page redirect (used when pop-ups are blocked).
 getRedirectResult(auth).then((r) => { if (r && r.user) finish(r.user); }).catch(explain);
 
-if (btn) {
+btns.forEach((btn) => {
   btn.hidden = false;
   btn.addEventListener("click", () => {
-    if (errBox) errBox.hidden = true;
-    busy(true);
+    document.querySelectorAll(".google-error").forEach((x) => { x.hidden = true; });
+    errBox = btn.parentNode.querySelector(".google-error");
+    busy(true, btn);
     signInWithPopup(auth, provider)
       .then((r) => finish(r.user))
       .catch((e) => {
         if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) return signInWithRedirect(auth, provider);
         explain(e);
       })
-      .finally(() => busy(false));
+      .finally(() => busy(false, btn));
   });
-}
+});

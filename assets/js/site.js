@@ -351,11 +351,32 @@
     var u = list.filter(function (x) { return x.google === g.uid; })[0] || list.filter(function (x) { return x.email && x.email.toLowerCase() === em; })[0];
     if (u) { u.google = g.uid; if (!u.photo && g.photo) u.photo = g.photo; saveUser(u); }
     else { u = { id: "U" + Date.now().toString(36).toUpperCase(), name: g.name, phone: "", email: em, google: g.uid, photo: g.photo, created: new Date().toISOString(), address: {} }; list.push(u); store.set("users", list); }
-    startSession("customer", u.id); location.href = nextPage();
+    startSession("customer", u.id);
+    location.href = u.phone ? nextPage() : "login.html?phone=1&next=" + nextPage();
+  }
+  /* Google does not share phone numbers, so ask once; delivery and order updates need it. */
+  function phoneStep() {
+    var u = me(), box = $("#auth-status"), sec = $(".auth") && $(".auth").closest("section");
+    if (!u || u.phone || !box) return false;
+    if (sec) sec.hidden = true;
+    box.innerHTML = '<form class="panel form" id="phone-form" style="max-width:520px" novalidate><h2>' + L("One last step: your mobile number", "आखिरी कदम: आपका मोबाइल नंबर") + "</h2><p>" +
+      L("Hello ", "नमस्ते ") + esc(u.name) + ". " + L("We need your mobile number for delivery and order updates.", "डिलीवरी और ऑर्डर की जानकारी के लिए आपका मोबाइल नंबर चाहिए।") + "</p><label>" + L("Mobile number *", "मोबाइल नंबर *") +
+      '<input name="phone" type="tel" inputmode="numeric" maxlength="10" autocomplete="tel-national" required></label><p class="form-error" hidden></p><div class="btns"><button class="btn" type="submit">' + L("Save and continue", "सेव करें और आगे बढ़ें") + "</button></div></form>";
+    var pf = $("#phone-form");
+    pf.elements.phone.focus();
+    pf.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var ph = cleanPhone(pf.elements.phone.value);
+      if (!/^[6-9]\d{9}$/.test(ph)) return authError(pf, L("Enter a valid 10-digit mobile number.", "सही 10 अंकों का मोबाइल नंबर दें।"));
+      if (users().some(function (x) { return x.id !== u.id && x.phone === ph; })) return authError(pf, L("This mobile number is already linked to another account. Log in with that mobile number and its password, or use a different number.", "यह मोबाइल नंबर दूसरे खाते से जुड़ा है। उसी नंबर और पासवर्ड से लॉगिन करें, या दूसरा नंबर दें।"));
+      u.phone = ph; saveUser(u); location.href = nextPage();
+    });
+    return true;
   }
   function setupAuth() {
     var lf = $("#login-form"), rf = $("#register-form");
     if (!lf) return;
+    if (phoneStep()) return;
     var u = me();
     if (u || isAdmin()) $("#auth-status").innerHTML = '<p class="note">' + (isAdmin() ? "Logged in as admin." : L("You are logged in as ", "आप लॉगिन हैं: ") + esc(u.name) + ".") + " " + link(nextPage(), L("Continue", "आगे बढ़ें"), "") + "</p>";
     lf.addEventListener("submit", function (e) {
@@ -609,6 +630,10 @@
     var o = { id: "RNPL-" + Date.now().toString(36).toUpperCase(), uid: cu.id, date: new Date().toISOString(), status: "awaiting", c: c, subtotal: total(ls), delivery: delivery(c.pin, ls), items: ls.map(function (l) { return { id: l.id, name: l.p.name.en, w: l.w, qty: l.qty, price: l.price }; }) };
     o.total = o.subtotal != null && o.delivery ? o.subtotal + o.delivery.charge : null;
     store.set("pin", c.pin);
+    var cph = cleanPhone(c.phone);
+    if (!cu.phone && /^[6-9]\d{9}$/.test(cph) && !users().some(function (x) { return x.id !== cu.id && x.phone === cph; })) cu.phone = cph;
+    if (!cu.address || !cu.address.pin) cu.address = { address: c.address, city: c.city, state: c.state, pin: c.pin };
+    saveUser(cu);
     os.push(o); store.set("orders", os);
     cu.address = { address: c.address, city: c.city, state: c.state, pin: c.pin }; saveUser(cu);
     location.href = "payment.html?id=" + encodeURIComponent(o.id);
