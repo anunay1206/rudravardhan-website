@@ -188,6 +188,32 @@
       d.freeAbove = n("free", d.freeAbove); d.codFee = n("cod", d.codFee); d.packing = n("packing", d.packing);
       return { delivery: d, gst: { registered: f.elements.gst_on.checked, rate: n("gst_rate", 5) } };
     }
+    // Coupons: one row each. Leave the code empty to delete a row. Two empty rows are always shown for new coupons.
+    function couponFields(s) {
+      var cs = (s.coupons || []).concat([{}, {}]);
+      return '<h2 class="full">Coupons</h2><p class="full"><small>Customers type the code in the cart or at checkout. Percent coupons can have a maximum discount. Leave "Valid until" empty for no end date. Clear the code to delete a coupon.</small></p>' +
+        '<div class="full table-wrap"><table class="spec zone-table"><tr><th>Code</th><th>Type</th><th>Value</th><th>Min. order (₹)</th><th>Max. discount (₹)</th><th>Valid until</th><th>On</th></tr>' +
+        cs.map(function (c, i) {
+          return '<tr><td><input name="cc' + i + '" value="' + esc(c.code || "") + '" maxlength="20" pattern="[A-Za-z0-9]+" title="letters and numbers only" placeholder="e.g. DIWALI10"></td>' +
+            '<td><select name="ct' + i + '"><option value="percent"' + (c.type !== "flat" ? " selected" : "") + '>% off</option><option value="flat"' + (c.type === "flat" ? " selected" : "") + '>₹ off</option></select></td>' +
+            '<td><input type="number" min="0" name="cv' + i + '" value="' + esc(c.value == null ? "" : c.value) + '"></td><td><input type="number" min="0" name="cm' + i + '" value="' + esc(c.min || "") + '"></td>' +
+            '<td><input type="number" min="0" name="cx' + i + '" value="' + esc(c.max || "") + '"></td><td><input type="date" name="cu' + i + '" value="' + esc(c.until || "") + '"></td>' +
+            '<td><input type="checkbox" name="ca' + i + '"' + (c.active !== false ? " checked" : "") + ' aria-label="Coupon active"></td></tr>';
+        }).join("") + "</table></div>";
+    }
+    function readCoupons(f) {
+      var out = [], seen = {};
+      for (var i = 0; f.elements["cc" + i]; i++) {
+        var code = f.elements["cc" + i].value.trim().toUpperCase(), v = Number(f.elements["cv" + i].value);
+        if (!code || seen[code] || !(v > 0)) continue; seen[code] = 1;
+        var c = { code: code, type: f.elements["ct" + i].value, value: v, active: f.elements["ca" + i].checked };
+        if (c.type === "percent" && c.value > 90) c.value = 90;
+        var m = Number(f.elements["cm" + i].value), x = Number(f.elements["cx" + i].value), u = f.elements["cu" + i].value;
+        if (m > 0) c.min = m; if (x > 0) c.max = x; if (u) c.until = u;
+        out.push(c);
+      }
+      return out;
+    }
     function render() {
       var s = settings(), an = s.announcement || {}, h = s.hero || { title: {}, text: {} };
       var f = function (label, name, val, attrs) { return "<label>" + label + '<input name="' + name + '" value="' + esc(val || "") + '" ' + (attrs || "") + "></label>"; };
@@ -199,7 +225,7 @@
         f("Announcement (English)", "an_en", an.en) + f("Announcement (Hindi)", "an_hi", an.hi) +
         '<h2 class="full">Home page headline</h2>' + f("Headline (English)", "ht_en", h.title.en, "required") + f("Headline (Hindi)", "ht_hi", h.title.hi) +
         '<label>Text under headline (English)<textarea name="hx_en" rows="3">' + esc(h.text.en) + '</textarea></label><label>Text under headline (Hindi)<textarea name="hx_hi" rows="3">' + esc(h.text.hi) + "</textarea></label>" +
-        deliveryFields(s) +
+        deliveryFields(s) + couponFields(s) +
         '<div class="btns full"><button class="btn" type="submit">Save settings</button></div><p class="note full">Saved settings show immediately in this browser. Use Products → Publish to send them to everyone.</p></form>';
     }
     root.addEventListener("submit", function (e) {
@@ -208,6 +234,7 @@
       var s = { person: g("person"), phone: g("phone"), whatsapp: g("whatsapp").replace(/\D/g, ""), email: g("email"), address: [g("addr1"), g("addr2")].filter(Boolean),
         announcement: { en: g("an_en"), hi: g("an_hi") || g("an_en") }, hero: { title: { en: g("ht_en"), hi: g("ht_hi") || g("ht_en") }, text: { en: g("hx_en"), hi: g("hx_hi") || g("hx_en") } } };
       var dg = readDelivery(e.target, settings()); if (dg.delivery) { s.delivery = dg.delivery; s.gst = dg.gst; }
+      s.coupons = readCoupons(e.target);
       if (saveSettings(s)) { toast("Settings saved. Refresh any page to see them."); render(); }
     });
     render();

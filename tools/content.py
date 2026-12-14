@@ -39,6 +39,23 @@ FAQ = [
 
 # slug: (category, title, summary, [(heading, [paragraphs])])
 POSTS = {
+ "recipe-elaichi-chai": ("Recipes", "Recipe: Elaichi Chai (Cardamom Tea)", "A simple cup of cardamom tea for two, ready in about 10 minutes.", [
+  ("Ingredients (2 cups)", ["1 cup water, 1 cup milk, 2 teaspoons tea leaves, 2–3 teaspoons sugar (to taste), and 3–4 green cardamom pods (Manoj Elaichi). A small piece of ginger is optional."]),
+  ("Method", ["Lightly crush the cardamom pods so they split open; a mortar and pestle or the flat side of a knife works well. Bring the water to a boil with the cardamom (and ginger, if using) and let it simmer for one to two minutes so the aroma comes out.",
+   "Add the tea leaves and simmer for a minute. Pour in the milk and sugar, bring it back to a boil, then lower the heat and let it rise and settle two or three times. Strain into cups and serve hot."]),
+  ("Tips", ["Crush the pods just before use: whole pods keep their aroma longer than ready ground cardamom. For a stronger flavour, add the seeds of one extra pod. Store the rest of the pack sealed, away from heat and light."])]),
+ "recipe-haldi-doodh": ("Recipes", "Recipe: Haldi Doodh (Turmeric Milk)", "Warm turmeric milk, a common evening drink in many Indian homes.", [
+  ("Ingredients (1 glass)", ["1 cup milk, ¼ teaspoon turmeric powder (Manoj Haldi), a pinch of black pepper, and sugar, jaggery or honey to taste. A pinch of crushed cardamom is optional."]),
+  ("Method", ["Warm the milk in a small pan. Stir in the turmeric and black pepper and let it simmer gently for two to three minutes, stirring so the turmeric does not settle at the bottom.",
+   "Take the pan off the heat. Add sweetener to taste (add honey only once the milk is warm, not boiling). Stir well and serve."]),
+  ("Tips", ["A little turmeric goes a long way; too much makes the milk bitter. Turmeric stains, so use a steel spoon and wash the pan soon after use."])]),
+ "recipe-dal-tadka": ("Recipes", "Recipe: Everyday Dal Tadka", "Yellow dal finished with a tempering of spices, for four people.", [
+  ("Ingredients (serves 4)", ["1 cup toor or moong dal, 3 cups water, ½ teaspoon turmeric (Manoj Haldi) and salt to taste for cooking the dal.",
+   "For the tadka: 2 tablespoons ghee or oil, 1 teaspoon cumin seeds, a pinch of asafoetida, 1 chopped onion, 1 chopped tomato, 2 chopped garlic cloves, 1 teaspoon coriander powder (Manoj Dhania), ½–1 teaspoon red chilli powder (Manoj Lal Mirch), and fresh coriander leaves."]),
+  ("Method", ["Wash the dal two or three times. Pressure-cook it with the water, turmeric and salt for 3–4 whistles, until soft. Whisk lightly so it is smooth.",
+   "Heat the ghee or oil in a pan. Add cumin; when it crackles, add asafoetida, garlic and onion and cook until golden. Add the tomato and cook until soft.",
+   "Lower the heat and add the coriander and red chilli powders; stir for 20–30 seconds so they do not burn. Pour this tadka into the dal, simmer for two minutes, adjust salt and water, and finish with coriander leaves. Serve with rice or roti."]),
+  ("Tips", ["Always add ground spices on low heat: they burn quickly and turn bitter. For a smoky finish, make a second small tadka of ghee and red chilli powder and pour it over just before serving."])]),
  "selecting-quality-spices": ("Product Selection Guides", "A Guide to Selecting Quality Spices", "What to look at, smell and read before buying a spice.", [
   ("Start with the form", ["Whole spices and ground spices suit different kitchens. Whole spices generally hold their aroma longer because less surface is exposed to air. Ground spices save time. If you cook in small quantities, smaller packs are easier to finish while fresh."]),
   ("Use your senses", ["Colour, aroma and texture can tell you a good deal. A spice should smell like itself, without mustiness. Whole spices should be dry and largely unbroken, and ground spices should flow freely rather than form damp lumps. Natural variation in shade is normal, so very bright colour alone is not a sign of quality."]),

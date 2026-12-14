@@ -91,9 +91,9 @@
   }
   function workbook(X) {
     var dt = function (d) { return d ? new Date(d).toLocaleString("en-IN") : ""; };
-    var orders = [["Order ID", "Order date", "Payment", "Status", "Payment method", "Customer", "Mobile", "Email", "Address", "City", "State", "PIN", "Items", "Subtotal (₹)", "Delivery (₹)", "Delivery zone", "COD fee (₹)", "Total (₹)"]].concat(R.orders().map(function (o) {
+    var orders = [["Order ID", "Order date", "Payment", "Status", "Payment method", "Customer", "Mobile", "Email", "Address", "City", "State", "PIN", "Items", "Subtotal (₹)", "Coupon", "Discount (₹)", "Delivery (₹)", "Delivery zone", "COD fee (₹)", "Total (₹)"]].concat(R.orders().map(function (o) {
       return [o.id, dt(o.date), o.status, o.stage || (R.isDone(o) ? "placed" : ""), o.method ? R.METHOD[o.method][0] : "", o.c.name, o.c.phone, o.c.email || "", o.c.address, o.c.city, o.c.state, o.c.pin,
-        o.items.map(function (x) { return x.name + " (" + (x.w || "size TBC") + ") × " + x.qty; }).join("; "), o.subtotal == null ? "" : o.subtotal, o.delivery ? o.delivery.charge : "", o.delivery ? o.delivery.en : "", o.codFee || "", o.total == null ? "" : o.total];
+        o.items.map(function (x) { return x.name + " (" + (x.w || "size TBC") + ") × " + x.qty; }).join("; "), o.subtotal == null ? "" : o.subtotal, o.coupon ? o.coupon.code : "", o.coupon ? o.coupon.off : "", o.delivery ? o.delivery.charge : "", o.delivery ? o.delivery.en : "", o.codFee || "", o.total == null ? "" : o.total];
     }));
     var items = [["Order ID", "Order date", "Product", "Pack size", "Quantity", "Price each (₹)", "Line total (₹)"]];
     R.orders().forEach(function (o) { o.items.forEach(function (x) { items.push([o.id, dt(o.date), x.name, x.w || "TBC", x.qty, x.price == null ? "" : x.price, x.price == null ? "" : x.price * x.qty]); }); });

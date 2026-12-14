@@ -112,11 +112,11 @@
   function emptyCart() { return '<div class="empty"><p>' + L("Your cart is empty.", "आपका कार्ट खाली है।") + "</p>" + link("shop.html", L("Browse products", "उत्पाद देखें"), "btn") + "</div>"; }
   function row(a, b) { return "<div><dt>" + a + "</dt><dd>" + b + "</dd></div>"; }
   function summaryHTML(ls, pin) {
-    var t = total(ls), dv = delivery(pin, ls), bad = pin && !zoneFor(pin);
-    var grand = t != null && dv ? t + dv.charge : null;
+    var t = total(ls), dv = delivery(pin, ls), bad = pin && !zoneFor(pin), cp = couponNow(ls), off = cp && cp.off ? cp.off : 0;
+    var grand = t != null && dv ? t - off + dv.charge : null;
     return '<dl class="sum">' + row(L("Items", "वस्तुएँ"), ls.reduce(function (s, l) { return s + l.qty; }, 0)) + row(L("Subtotal", "उप-योग"), t == null ? later() : money(t)) +
       row(L("Delivery", "डिलीवरी"), dv ? delCharge(dv) + "<br><small>" + esc(delName(dv)) + " · " + dv.weight + " g</small>" : bad ? L("Enter a valid PIN code", "सही पिन कोड दें") : L("Enter PIN code to calculate", "गणना के लिए पिन कोड दें")) +
-      taxRow(grand != null ? grand : t) + row(L("Discount", "छूट"), L("None applied", "कोई नहीं")) + row("<b>" + L("Total payable", "कुल देय राशि") + "</b>", grand != null ? "<b>" + money(grand) + "</b>" : later()) + '</dl>' +
+      taxRow(grand != null ? grand : t) + row(L("Discount", "छूट"), off ? "− " + money(off) + '<br><small>' + esc(cp.code) + ' · <button type="button" class="text-btn" data-coupon-x>' + L("Remove", "हटाएं") + "</button></small>" : L("None applied", "कोई नहीं")) + row("<b>" + L("Total payable", "कुल देय राशि") + "</b>", grand != null ? "<b>" + money(grand) + "</b>" : later()) + '</dl>' + couponHTML(cp) +
       (DEL && DEL.freeAbove > 0 && t != null && t < DEL.freeAbove ? '<p class="mini">' + L("Free delivery on orders above ", "मुफ़्त डिलीवरी इससे ऊपर के ऑर्डर पर: ") + money(DEL.freeAbove) + "</p>" : "") + '<p class="note">' +
       L("Delivery charge is an estimate by PIN-code zone and parcel weight; RNPL confirms it before dispatch. Online payment is in test mode, so no money is taken.", "डिलीवरी शुल्क पिन कोड क्षेत्र और वज़न के अनुसार अनुमान है; भेजने से पहले RNPL पुष्टि करता है। ऑनलाइन भुगतान टेस्ट मोड में है, कोई पैसा नहीं लिया जाता।") + "</p>";
   }
@@ -140,6 +140,25 @@
     return { zone: z.id, en: z.en, hi: z.hi, days: z.days, weight: Math.round(wt), charge: free ? 0 : z.base + z.extra * (slabs - 1), free: free };
   }
   function gstIn(amount) { return GST.registered && amount != null ? Math.round(amount * GST.rate / (100 + GST.rate) * 100) / 100 : null; }
+  /* ---- coupons: the admin creates them in Site settings; they reach customers with settings.js ---- */
+  var COUPONS = SET.coupons || [];
+  function couponFor(code, sub) {
+    code = String(code || "").trim().toUpperCase(); if (!code) return null;
+    var c = COUPONS.filter(function (x) { return x.active !== false && String(x.code).toUpperCase() === code; })[0];
+    if (!c) return { err: L("This coupon code is not valid.", "यह कूपन कोड मान्य नहीं है।") };
+    if (c.until && new Date() > new Date(c.until + "T23:59:59")) return { err: L("This coupon has expired.", "इस कूपन की अवधि ख़त्म हो चुकी है।") };
+    if (sub == null) return { err: L("Coupons apply once prices are confirmed.", "कीमतें तय होने के बाद कूपन लगेगा।") };
+    if (c.min && sub < c.min) return { err: L("Add items worth ", "यह कूपन ") + money(c.min) + L(" or more to use this coupon.", " या उससे ज़्यादा के सामान पर लगेगा।") };
+    var off = c.type === "flat" ? Number(c.value) : Math.round(sub * Number(c.value) / 100);
+    if (c.max && off > c.max) off = Number(c.max);
+    return { code: String(c.code).toUpperCase(), off: Math.max(0, Math.min(off, sub)) };
+  }
+  function couponNow(ls) { var k = store.get("coupon", ""); return k ? couponFor(k, total(ls)) : null; }
+  function couponHTML(cp) {
+    if (!COUPONS.length) return "";
+    return '<div class="coupon"><label>' + L("Coupon code", "कूपन कोड") + '<span><input data-coupon-in autocomplete="off" autocapitalize="characters" maxlength="20" value="' + esc(store.get("coupon", "")) + '" aria-label="' + L("Coupon code", "कूपन कोड") + '"><button type="button" class="btn btn-sm" data-coupon>' + L("Apply", "लगाएं") + "</button></span></label>" +
+      (cp && cp.err ? '<p class="mini bad-text">' + esc(cp.err) + "</p>" : "") + "</div>";
+  }
   function delName(dv) { return dv ? L(dv.en, dv.hi) + " · " + dv.days + " " + L("days", "दिन") : ""; }
   function delCharge(dv) { return dv.free ? L("Free", "मुफ़्त") : money(dv.charge); }
   function taxRow(amount) { var g = gstIn(amount); return row(L("Taxes", "कर"), g == null ? L("Included in price", "कीमत में शामिल") : L("Includes GST ", "GST शामिल ") + GST.rate + "%: " + money(g)); }
@@ -194,6 +213,7 @@
   function isDone(o) { return o.status === "paid" || o.status === "cod"; }
   function moneyRows(o) {
     return (o.subtotal != null ? row(L("Subtotal", "उप-योग"), money(o.subtotal)) : "") +
+      (o.coupon ? row(L("Discount", "छूट") + " (" + esc(o.coupon.code) + ")", "− " + money(o.coupon.off)) : "") +
       (o.delivery ? row(L("Delivery", "डिलीवरी"), delCharge(o.delivery) + "<br><small>" + esc(delName(o.delivery)) + "</small>") : "") +
       (o.codFee ? row(L("Cash on delivery fee", "कैश ऑन डिलीवरी शुल्क"), money(o.codFee)) : "") + taxRow(o.total);
   }
@@ -202,6 +222,7 @@
     var c = o.c, t = ["Order " + o.id, ""];
     o.items.forEach(function (i) { t.push("- " + i.name + " (" + (i.w || "pack size to be confirmed") + ") x " + i.qty + (i.price != null ? " = ₹" + i.price * i.qty : "")); });
     if (o.subtotal != null) t.push("Subtotal: ₹" + o.subtotal);
+    if (o.coupon) t.push("Coupon " + o.coupon.code + ": -₹" + o.coupon.off);
     if (o.delivery) t.push("Delivery (" + o.delivery.en + ", " + o.delivery.days + " days): " + (o.delivery.free ? "Free" : "₹" + o.delivery.charge));
     if (o.codFee) t.push("Cash on delivery fee: ₹" + o.codFee);
     if (o.total != null) t.push("Total: ₹" + o.total);
@@ -268,7 +289,7 @@
     return '<article class="panel order"><div class="order-top"><h2>' + esc(o.id) + "</h2>" + statusHTML(o) + (o.stage === "cancelled" ? ' <span class="status bad">' + L("Cancelled", "रद्द") + "</span>" : "") + "</div><p><small>" + when(o.date) + "</small></p>" + itemsHTML(o) +
       '<ol class="stages">' + STAGES.map(function (s, i) { return '<li class="' + (done && i <= si ? "on" : "") + '">' + L(s[0], s[1]) + "</li>"; }).join("") + "</ol>" +
       '<details><summary>' + L("Order details", "ऑर्डर विवरण") + "</summary>" + detailsHTML(o) + "</details>" + '<div class="btns">' +
-      (done ? '<button class="btn" data-receipt="' + esc(o.id) + '">' + L("Download receipt", "रसीद डाउनलोड करें") + "</button>" : link("payment.html?id=" + encodeURIComponent(o.id), L("Complete payment", "भुगतान पूरा करें"), "btn")) +
+      (done ? '<button class="btn" data-receipt="' + esc(o.id) + '">' + L("Download receipt", "रसीद डाउनलोड करें") + '</button><button class="btn line-btn" data-reorder="' + esc(o.id) + '">' + L("Order again", "फिर से ऑर्डर करें") + "</button>" : link("payment.html?id=" + encodeURIComponent(o.id), L("Complete payment", "भुगतान पूरा करें"), "btn")) +
       link(wa("Please share the status of my order " + o.id), L("Ask for status", "स्थिति पूछें"), "btn line-btn", true) + link(wa(orderText(o)), L("Send to RNPL", "RNPL को भेजें"), "", true) + "</div></article>";
   }
 
@@ -308,6 +329,7 @@
       doc.setDrawColor(200); doc.setLineWidth(.3); doc.line(15, y - 4, 195, y - 4); doc.setFont("helvetica", "bold");
       var g = gstIn(o.total), lines2 = [];
       if (o.subtotal != null) lines2.push(["Subtotal", rs(o.subtotal)]);
+      if (o.coupon) lines2.push(["Discount (" + o.coupon.code + ")", "- " + rs(o.coupon.off)]);
       if (o.delivery) lines2.push(["Delivery (" + o.delivery.en + ")", o.delivery.free ? "Free" : rs(o.delivery.charge)]);
       if (o.codFee) lines2.push(["Cash on delivery fee", rs(o.codFee)]);
       lines2.push(["Taxes", g == null ? "Included in price" : "Includes GST " + GST.rate + "%: " + rs(g)]);
@@ -526,11 +548,32 @@
   }
 
   /* ---- clicks ---- */
+  function applyCoupon(el) {
+    var inp = $("[data-coupon-in]", el.closest(".coupon")), code = inp.value.trim().toUpperCase();
+    if (!code) { store.del("coupon"); render(); return; }
+    store.set("coupon", code); render();
+    var cp = couponNow(lines()); if (cp && cp.off) toast(L("Coupon applied: ", "कूपन लगा: ") + "− " + money(cp.off));
+  }
+  // "Order again": puts the same items back in the cart, skipping any no longer sold or out of stock.
+  function reorder(id) {
+    var o = ownOrder(id); if (!o) return;
+    var miss = 0, n = 0;
+    o.items.forEach(function (i) {
+      var k = itemId(i), p = k && find(k), ok = p && p.sizes.some(function (s) { return s.w === i.w; }) && !isOut(p);
+      if (ok && add(k, i.w, i.qty)) n++; else miss++;
+    });
+    if (n) { if (miss) toast(L("Some items are no longer available and were left out.", "कुछ सामान अब उपलब्ध नहीं हैं, उन्हें छोड़ दिया गया।")); location.href = "cart.html"; }
+    else toast(L("These items are not available right now.", "ये सामान अभी उपलब्ध नहीं हैं।"));
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Enter" && e.target.matches && e.target.matches("[data-coupon-in]")) { e.preventDefault(); applyCoupon(e.target); } });
   document.addEventListener("click", function (e) {
     if (!e.target.closest(".share-wrap")) closeShare();
     var b = e.target.closest("button"); if (!b) return;
     var d = b.dataset, line = b.closest(".line"), p;
     if ("signout" in d) { logout(); return; }
+    if ("coupon" in d) { applyCoupon(b); return; }
+    if ("couponX" in d) { store.del("coupon"); render(); return; }
+    if (d.reorder) { reorder(d.reorder); return; }
     if (d.lang) { lang = d.lang; store.set("lang", lang); applyLang(); }
     else if (d.open) openPanel($(d.open));
     else if ("close" in d) closeAll();
@@ -628,13 +671,14 @@
     var short = ls.filter(function (l) { return l.qty > left(l.id, l.w); })[0];
     if (short) { toast(pl(short.p.name) + " (" + short.w + "): " + L("only ", "केवल ") + left(short.id, short.w) + L(" left. Please update your cart.", " बचे हैं। कार्ट बदलें।")); return; }
     var o = { id: "RNPL-" + Date.now().toString(36).toUpperCase(), uid: cu.id, date: new Date().toISOString(), status: "awaiting", c: c, subtotal: total(ls), delivery: delivery(c.pin, ls), items: ls.map(function (l) { return { id: l.id, name: l.p.name.en, w: l.w, qty: l.qty, price: l.price }; }) };
-    o.total = o.subtotal != null && o.delivery ? o.subtotal + o.delivery.charge : null;
+    var cp = couponNow(ls); if (cp && cp.off) o.coupon = { code: cp.code, off: cp.off };
+    o.total = o.subtotal != null && o.delivery ? o.subtotal - (o.coupon ? o.coupon.off : 0) + o.delivery.charge : null;
     store.set("pin", c.pin);
     var cph = cleanPhone(c.phone);
     if (!cu.phone && /^[6-9]\d{9}$/.test(cph) && !users().some(function (x) { return x.id !== cu.id && x.phone === cph; })) cu.phone = cph;
     if (!cu.address || !cu.address.pin) cu.address = { address: c.address, city: c.city, state: c.state, pin: c.pin };
     saveUser(cu);
-    os.push(o); store.set("orders", os);
+    os.push(o); store.set("orders", os); store.del("coupon");
     cu.address = { address: c.address, city: c.city, state: c.state, pin: c.pin }; saveUser(cu);
     location.href = "payment.html?id=" + encodeURIComponent(o.id);
   });

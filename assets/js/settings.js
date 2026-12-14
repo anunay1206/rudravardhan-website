@@ -106,5 +106,6 @@ window.RNPL_SETTINGS = {
   "gst": {
     "registered": false,
     "rate": 5
-  }
+  },
+  "coupons": []
 };

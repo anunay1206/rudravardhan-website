@@ -1,10 +1,10 @@
-/* RNPL service worker (built from tools/sw-template.js; version 68f74e7f).
+/* RNPL service worker (built from tools/sw-template.js; version 067bc472).
    Pages: network first, so customers always get the latest prices; the saved copy is used only when offline.
    Images, styles and scripts: served from the saved copy and refreshed in the background.
    Only this website's own files are handled; Firebase, Google and payment requests go straight to the network. */
-const CACHE = "rnpl-68f74e7f";
-const CORE = ["./", "index.html", "offline.html", "shop.html", "assets/css/site.css?v=68f74e7f", "assets/js/settings.js?v=68f74e7f",
-  "assets/js/products.js?v=68f74e7f", "assets/js/site.js?v=68f74e7f", "assets/img/logo-sm.webp", "assets/img/icon-192.png"];
+const CACHE = "rnpl-067bc472";
+const CORE = ["./", "index.html", "offline.html", "shop.html", "assets/css/site.css?v=067bc472", "assets/js/settings.js?v=067bc472",
+  "assets/js/products.js?v=067bc472", "assets/js/site.js?v=067bc472", "assets/img/logo-sm.webp", "assets/img/icon-192.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

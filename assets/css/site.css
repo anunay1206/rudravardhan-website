@@ -198,6 +198,9 @@ fieldset { border: 1px solid var(--line); border-radius: var(--r); padding: 12px
 .announce { text-align: center; color: #fff; font-weight: 600; padding-top: 6px; padding-bottom: 6px; font-size: .9rem; } .announce[hidden] { display: none; }
 /* PIN-code delivery checker */
 .pin-form { margin: 14px 0; } .pin-form label { font-weight: 600; font-size: .92rem; } .pin-form span { display: flex; gap: 8px; margin-top: 4px; }
+.coupon { margin: 12px 0; } .coupon label { font-weight: 600; font-size: .92rem; } .coupon span { display: flex; gap: 8px; margin-top: 4px; }
+.coupon input { flex: 1; min-width: 0; max-width: 200px; min-height: 42px; padding: 8px 12px; border: 1px solid #a9b8a0; border-radius: 8px; text-transform: uppercase; }
+.bad-text { color: #b3261e; }
 .pin-form input { flex: 1; min-width: 0; max-width: 200px; min-height: 42px; padding: 8px 12px; border: 1px solid #a9b8a0; border-radius: 8px; }
 .pin-result { background: var(--mist); border-left: 4px solid var(--leaf); padding: 10px 12px; font-size: .95rem; }
 .zone-table input { width: 100%; min-width: 70px; min-height: 38px; padding: 6px 8px; border: 1px solid #a9b8a0; border-radius: 6px; } .zone-table td { padding-right: 8px; }
